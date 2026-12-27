@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Around the Clock – Dart Training</title>
+  <style>
+    /* =========================================
+       DESIGN TOKENS & RESET
+       ========================================= */
+    :root {
+      --bg-main: #0f172a;       /* Slate 900 */
+      --bg-card: #1e293b;       /* Slate 800 */
+      --bg-card-hover: #273549;
+      --border: #334155;        /* Slate 700 */
+      --text-main: #f1f5f9;     /* Slate 100 */
+      --text-muted: #94a3b8;    /* Slate 400 */
+      --petrol: #0d9488;        /* Teal 600 */
+      --petrol-bright: #14b8a6; /* Teal 500 */
+      --petrol-glow: rgba(20, 184, 166, 0.35);
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --green: #10b981;
+      --nav-height: 68px;
+      --radius: 16px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font);
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: calc(var(--nav-height) + 20px);
+      overflow-x: hidden;
+      line-height: 1.4;
+    }
+
+    .app-container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 12px 14px;
+    }
+
+    /* =========================================
+       HEADER
+       ========================================= */
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 4px 2px;
+    }
+
+    .app-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-title span.accent {
+      color: var(--petrol-bright);
+    }
+
+    .badge-solo {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(20, 184, 166, 0.15);
+      color: var(--petrol-bright);
+      border: 1px solid rgba(20, 184, 166, 0.4);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    /* =========================================
+       CARDS & COMMON UI
+       ========================================= */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    /* =========================================
+       SETUP VIEW
+       ========================================= */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mode-btn {
+      background: var(--bg-main);
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mode-btn.active {
+      border-color: var(--petrol-bright);
+      background: rgba(13, 148, 136, 0.18);
+      box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.15);
+    }
+
+    .mode-btn-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .mode-btn-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 4px;
+      border-top: 1px solid rgba(51, 65, 85, 0.6);
+    }
+
+    .toggle-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .toggle-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: var(--border);
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--petrol-bright);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--petrol), var(--petrol-bright));
+      color: white;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 14px;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(13, 148, 136, 0.35);
+    }
+
+    .btn-secondary {
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 10px 14px;
+      border-radius: 12px;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 10px 14px;
+      border-radius: 12px;
+    }
+
+    /* =========================================
+       ACTIVE GAME HEADER
+       ========================================= */
+    .game-status-bar {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .target-badge {
+      background: linear-gradient(135deg, #0f766e, #14b8a6);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+      box-shadow: 0 4px 16px var(--petrol-glow);
+    }
+
+    .target-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .target-value {
+      font-size: 1.9rem;
+      font-weight: 900;
+      line-height: 1.1;
+      color: #ffffff;
+    }
+
+    .mini-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .mini-stat {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .mini-stat-val {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .mini-stat-lbl {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .progress-wrap {
+      margin-top: 6px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--bg-main);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--petrol), var(--petrol-bright));
+      transition: width 0.25s ease;
+    }
+
+    /* =========================================
+       HYBRID DARTBOARD INPUT
+       ========================================= */
+    .board-controls-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .mult-btn {
+      flex: 1;
+      padding: 13px 10px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      background: var(--bg-main);
+      color: var(--text-muted);
+      border: 2px solid var(--border);
+    }
+
+    .mult-btn.active-double {
+      background: #0d9488;
+      border-color: #2dd4bf;
+      color: #fff;
+      box-shadow: 0 0 14px rgba(45, 212, 191, 0.45);
+    }
+
+    .mult-btn.active-triple {
+      background: #d97706;
+      border-color: #fbbf24;
+      color: #fff;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+    }
+
+    .dartboard-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 370px;
+      margin: 0 auto;
+      user-select: none;
+    }
+
+    .dartboard-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.45));
+    }
+
+    .board-slice {
+      cursor: pointer;
+      transition: fill 0.15s ease, stroke 0.15s ease;
+    }
+
+    .board-slice:active {
+      opacity: 0.85;
+    }
+
+    @keyframes targetPulse {
+      0%, 100% {
+        stroke: #2dd4bf;
+        stroke-width: 3.5px;
+      }
+      50% {
+        stroke: #99f6e4;
+        stroke-width: 5.5px;
+      }
+    }
+
+    .slice-target {
+      animation: targetPulse 1.5s infinite ease-in-out;
+    }
+
+    .slice-label {
+      font-size: 16px;
+      font-weight: 800;
+      fill: #f8fafc;
+      pointer-events: none;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .slice-label-target {
+      fill: #ffffff;
+      font-size: 18px;
+    }
+
+    .board-controls-bottom {
+      display: grid;
+      grid-template-columns: 1.1fr 1.3fr 0.9fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .action-btn {
+      padding: 13px 6px;
+      border-radius: 13px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-bull {
+      background: rgba(13, 148, 136, 0.2);
+      border-color: var(--petrol-bright);
+      color: #99f6e4;
+    }
+
+    .btn-miss {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+
+    .btn-undo {
+      background: var(--bg-main);
+      color: var(--text-muted);
+    }
+
+    .btn-undo:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .action-btn small {
+      font-size: 0.65rem;
+      font-weight: 600;
+      opacity: 0.8;
+    }
+
+    .feedback-banner {
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      min-height: 22px;
+      margin-top: 8px;
+      color: var(--text-muted);
+    }
+
+    .feedback-hit { color: var(--petrol-bright); }
+    .feedback-miss { color: #f87171; }
+    .feedback-jump { color: var(--amber); }
+
+    .game-footer-actions {
+      display: flex;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    /* =========================================
+       SUMMARY MODAL / CARD
+       ========================================= */
+    .summary-card {
+      text-align: center;
+      border-color: var(--petrol-bright);
+      background: linear-gradient(180deg, rgba(13, 148, 136, 0.16), var(--bg-card));
+    }
+
+    .summary-trophy {
+      font-size: 2.5rem;
+      margin-bottom: 4px;
+    }
+
+    .summary-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .summary-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-box {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .kpi-val {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--petrol-bright);
+    }
+
+    .kpi-lbl {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* =========================================
+       STATISTICS & HEATMAP
+       ========================================= */
+    .heatmap-legend {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .heatmap-tooltip {
+      margin-top: 10px;
+      background: var(--bg-main);
+      border: 1px solid var(--petrol);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .history-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .history-mode {
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .history-date {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .history-right {
+      text-align: right;
+    }
+
+    .history-darts {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--petrol-bright);
+    }
+
+    .history-rate {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .backup-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    /* =========================================
+       CONFIRMATION / TOAST MODAL
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+    }
+
+    .modal-box h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .modal-box p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .modal-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* =========================================
+       BOTTOM NAVIGATION BAR
+       ========================================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      z-index: 500;
+    }
+
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 500px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .nav-btn.active {
+      color: var(--petrol-bright);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px 10px;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- App Header -->
+    <header class="app-header">
+      <div class="app-title">
+        <span>🎯</span>
+        <span>Around the <span class="accent">Clock</span></span>
+      </div>
+      <span class="badge-solo">Solo Training</span>
+    </header>
+
+    <!-- =====================================
+         TAB 1: TRAINING
+         ===================================== -->
+    <main id="tab-training">
+
+      <!-- SETUP VIEW -->
+      <section id="view-setup" class="card">
+        <div class="section-title">Trainingsmodus wählen</div>
+
+        <div class="mode-grid">
+          <button class="mode-btn active" data-mode="single" onclick="selectMode('single')">
+            <div>
+              <div class="mode-btn-title">Single / Alle</div>
+              <div class="mode-btn-desc">Jeder Treffer auf die Zielzahl zählt</div>
+            </div>
+            <span>●</span>
+          </button>
+
+          <button class="mode-btn" data-mode="double" onclick="selectMode('double')">
+            <div>
+              <div class="mode-btn-title">Nur Double</div>
+              <div class="mode-btn-desc">Nur Doppelfelder (D1–D20) zählen</div>
+            </div>
+            <span>○</span>
+          </button>
+
+          <button class="mode-btn" data-mode="triple" onclick="selectMode('triple')">
+            <div>
+              <div class="mode-btn-title">Nur Triple</div>
+              <div class="mode-btn-desc">Nur Dreifachfelder (T1–T20) zählen</div>
+            </div>
+            <span>○</span>
+          </button>
+        </div>
+
+        <div id="jump-toggle-wrap" class="toggle-row">
+          <div>
+            <div class="toggle-label">D = 2, T = 3 springen</div>
+            <div class="toggle-sub">Double überspringt 2, Triple 3 Zahlen</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-jumps" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">Inklusive Bull</div>
+            <div class="toggle-sub">Nach der 20 noch auf Bull (25/50)</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-bull" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div style="margin-top: 14px;">
+          <button class="btn-primary" onclick="startGame()">Training starten 🎯</button>
+        </div>
+      </section>
+
+      <!-- ACTIVE GAME VIEW -->
+      <section id="view-game" class="hidden">
+        <!-- Status Bar -->
+        <div class="card" style="padding: 12px;">
+          <div class="game-status-bar">
+            <div class="target-badge">
+              <div class="target-label">Aktuelles Ziel</div>
+              <div class="target-value" id="ui-target">1</div>
+            </div>
+
+            <div class="mini-stats-grid">
+              <div class="mini-stat">
+                <div class="mini-stat-val" id="ui-darts">0</div>
+                <div class="mini-stat-lbl">Darts</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat-val" id="ui-rate">0%</div>
+                <div class="mini-stat-lbl">Quote</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat-val" id="ui-hits" style="color: var(--petrol-bright);">0</div>
+                <div class="mini-stat-lbl">Treffer</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat-val" id="ui-misses" style="color: #f87171;">0</div>
+                <div class="mini-stat-lbl">Miss</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span id="ui-mode-label">Modus: Single / Alle</span>
+              <span id="ui-progress-text">0 / 21</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="ui-progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hybrid Interactive Dartboard -->
+        <div class="card" style="padding: 12px 10px;">
+          <!-- Top Corner Multiplier Buttons -->
+          <div class="board-controls-top">
+            <button id="btn-double" class="mult-btn" onclick="toggleMultiplier(2)">
+              DOUBLE (×2)
+            </button>
+            <button id="btn-triple" class="mult-btn" onclick="toggleMultiplier(3)">
+              TRIPLE (×3)
+            </button>
+          </div>
+
+          <!-- SVG Dartboard -->
+          <div class="dartboard-wrap">
+            <svg id="play-dartboard" class="dartboard-svg" viewBox="0 0 400 400" aria-label="Interaktive Dartscheibe"></svg>
+          </div>
+
+          <!-- Bottom Quick Action Buttons -->
+          <div class="board-controls-bottom">
+            <button class="action-btn btn-bull" onclick="registerDart(25, activeMult === 3 ? 2 : activeMult)">
+              <span>BULL</span>
+              <small id="bull-sublabel">25 / 50</small>
+            </button>
+
+            <button class="action-btn btn-miss" onclick="registerDart(0, 1)">
+              <span>MISS</span>
+              <small>Daneben</small>
+            </button>
+
+            <button id="btn-undo" class="action-btn btn-undo" onclick="undoDart()" disabled>
+              <span>UNDO</span>
+              <small>Zurück</small>
+            </button>
+          </div>
+
+          <div id="ui-feedback" class="feedback-banner">Tippe auf das getroffene Feld oder MISS.</div>
+        </div>
+
+        <div class="game-footer-actions">
+          <button class="btn-secondary" onclick="confirmAbortGame()">Runde abbrechen / Neu starten</button>
+        </div>
+      </section>
+
+      <!-- SUMMARY VIEW -->
+      <section id="view-summary" class="card summary-card hidden">
+        <div class="summary-trophy">🏆</div>
+        <div class="summary-title">Runde geschafft!</div>
+        <div class="summary-sub" id="sum-mode-text">Around the Clock – Single / Alle</div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-val" id="sum-darts">0</div>
+            <div class="kpi-lbl">Darts gesamt</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val" id="sum-rate">0%</div>
+            <div class="kpi-lbl">Trefferquote</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val" id="sum-avg-target">0.0</div>
+            <div class="kpi-lbl">Ø Darts / Ziel</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val" id="sum-hits">0</div>
+            <div class="kpi-lbl">Treffer</div>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="resetToSetup()">Speichern & Neue Runde</button>
+      </section>
+
+    </main>
+
+    <!-- =====================================
+         TAB 2: STATISTIK
+         ===================================== -->
+    <main id="tab-stats" class="hidden">
+
+      <!-- KPI Overview -->
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-val" id="stat-best">–</div>
+          <div class="kpi-lbl">Bestmarke (Darts)</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val" id="stat-sessions">0</div>
+          <div class="kpi-lbl">Gespielte Runden</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val" id="stat-hitrate">0%</div>
+          <div class="kpi-lbl">Ø Trefferquote</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val" id="stat-avg-round">–</div>
+          <div class="kpi-lbl">Ø Darts / Runde</div>
+        </div>
+      </div>
+
+      <!-- Heatmap Dartboard -->
+      <section class="card">
+        <div class="section-title">Heatmap – Deine Stärken & Problemfelder</div>
+        <div class="dartboard-wrap">
+          <svg id="heatmap-dartboard" class="dartboard-svg" viewBox="0 0 400 400" aria-label="Heatmap Dartscheibe"></svg>
+        </div>
+
+        <div class="heatmap-legend">
+          <span><span class="legend-dot" style="background:#10b981;"></span>Stark (≥50%)</span>
+          <span><span class="legend-dot" style="background:#f59e0b;"></span>Mittel (25–49%)</span>
+          <span><span class="legend-dot" style="background:#ef4444;"></span>Problem (&lt;25%)</span>
+          <span><span class="legend-dot" style="background:#334155;"></span>Keine Daten</span>
+        </div>
+
+        <div id="heatmap-tooltip" class="heatmap-tooltip">
+          Tippe auf ein Feld der Scheibe für Details.
+        </div>
+      </section>
+
+      <!-- Session History -->
+      <section class="card">
+        <div class="section-title">Verlauf (Letzte Runden)</div>
+        <div id="history-list" class="history-list">
+          <div class="empty-state">Noch keine Runden gespeichert. Starte dein erstes Training!</div>
+        </div>
+      </section>
+
+      <!-- Backup & Reset -->
+      <section class="card">
+        <div class="section-title">Datensicherung (Lokal)</div>
+        <div class="backup-actions">
+          <button class="btn-secondary" onclick="exportBackup()">⬇ Backup exportieren</button>
+          <button class="btn-secondary" onclick="triggerImport()">⬆ Backup importieren</button>
+          <input type="file" id="import-file-input" accept=".json" class="hidden" onchange="importBackup(event)" />
+        </div>
+        <button class="btn-danger" style="width: 100%;" onclick="confirmDeleteData()">Alle Daten löschen</button>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Confirmation Modal (replaces alert/confirm) -->
+  <div id="confirm-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 id="modal-title">Bestätigen</h3>
+      <p id="modal-message">Bist du sicher?</p>
+      <div class="modal-btns">
+        <button class="btn-secondary" onclick="closeModal()">Abbrechen</button>
+        <button id="modal-confirm-btn" class="btn-danger">Ja, sicher</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fixed Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button id="nav-training" class="nav-btn active" onclick="switchTab('training')">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9"></circle>
+          <circle cx="12" cy="12" r="5"></circle>
+          <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+        </svg>
+        <span>Training</span>
+      </button>
+
+      <button id="nav-stats" class="nav-btn" onclick="switchTab('stats')">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 20h16"></path>
+          <rect x="6" y="12" width="3" height="8" rx="1"></rect>
+          <rect x="11" y="7" width="3" height="13" rx="1"></rect>
+          <rect x="16" y="4" width="3" height="16" rx="1"></rect>
+        </svg>
+        <span>Statistik</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    /* =========================================
+       CONSTANTS & STATE
+       ========================================= */
+    const STORAGE_KEY = 'atc_solo_dart_stats_v1';
+    const BOARD_ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+
+    let setupState = {
+      mode: 'single', // 'single' | 'double' | 'triple'
+      allowJumps: false,
+      includeBull: true
+    };
+
+    let activeMult = 1; // 1 = Single, 2 = Double, 3 = Triple
+    let currentGame = null;
+    let modalCallback = null;
+
+    let store = loadStore();
+
+    /* =========================================
+       STORAGE & DATA MANAGEMENT
+       ========================================= */
+    function defaultStore() {
+      const targetStats = {};
+      for (let i = 1; i <= 20; i++) {
+        targetStats[i] = { attempts: 0, hits: 0 };
+      }
+      targetStats[25] = { attempts: 0, hits: 0 };
+      return {
+        sessions: [],
+        targetStats
+      };
+    }
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultStore();
+        const parsed = JSON.parse(raw);
+        if (!parsed.sessions || !parsed.targetStats) return defaultStore();
+        return parsed;
+      } catch (e) {
+        return defaultStore();
+      }
+    }
+
+    function saveStore() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      } catch (e) {
+        console.error('Speichern fehlgeschlagen', e);
+      }
+    }
+
+    /* =========================================
+       NAVIGATION
+       ========================================= */
+    function switchTab(tab) {
+      const trainingEl = document.getElementById('tab-training');
+      const statsEl = document.getElementById('tab-stats');
+      const navTrain = document.getElementById('nav-training');
+      const navStats = document.getElementById('nav-stats');
+
+      if (tab === 'training') {
+        trainingEl.classList.remove('hidden');
+        statsEl.classList.add('hidden');
+        navTrain.classList.add('active');
+        navStats.classList.remove('active');
+      } else {
+        trainingEl.classList.add('hidden');
+        statsEl.classList.remove('hidden');
+        navTrain.classList.remove('active');
+        navStats.classList.add('active');
+        renderStats();
+      }
+    }
+
+    /* =========================================
+       SETUP CONTROLS
+       ========================================= */
+    function selectMode(mode) {
+      setupState.mode = mode;
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const isActive = btn.dataset.mode === mode;
+        btn.classList.toggle('active', isActive);
+        btn.querySelector('span').textContent = isActive ? '●' : '○';
+      });
+      const jumpWrap = document.getElementById('jump-toggle-wrap');
+      if (mode === 'single') {
+        jumpWrap.classList.remove('hidden');
+      } else {
+        jumpWrap.classList.add('hidden');
+      }
+    }
+
+    function startGame() {
+      setupState.allowJumps = document.getElementById('toggle-jumps').checked;
+      setupState.includeBull = document.getElementById('toggle-bull').checked;
+
+      const targets = [];
+      for (let i = 1; i <= 20; i++) targets.push(i);
+      if (setupState.includeBull) targets.push(25);
+
+      currentGame = {
+        mode: setupState.mode,
+        allowJumps: setupState.mode === 'single' ? setupState.allowJumps : false,
+        includeBull: setupState.includeBull,
+        targets,
+        targetIndex: 0,
+        darts: 0,
+        hits: 0,
+        misses: 0,
+        history: [], // undo stack
+        perTarget: {} // track attempts/hits for this session
+      };
+
+      activeMult = 1;
+      updateMultiplierButtons();
+
+      document.getElementById('view-setup').classList.add('hidden');
+      document.getElementById('view-summary').classList.add('hidden');
+      document.getElementById('view-game').classList.remove('hidden');
+
+      setFeedback('Tippe auf das getroffene Feld oder MISS.', '');
+      renderPlayBoard();
+      updateGameUI();
+    }
+
+    function resetToSetup() {
+      currentGame = null;
+      document.getElementById('view-game').classList.add('hidden');
+      document.getElementById('view-summary').classList.add('hidden');
+      document.getElementById('view-setup').classList.remove('hidden');
+    }
+
+    function confirmAbortGame() {
+      openModal(
+        'Runde abbrechen?',
+        'Möchtest du die aktuelle Trainingsrunde wirklich abbrechen und neu starten?',
+        () => resetToSetup()
+      );
+    }
+
+    /* =========================================
+       MULTIPLIER CONTROLS
+       ========================================= */
+    function toggleMultiplier(mult) {
+      if (activeMult === mult) {
+        activeMult = 1;
+      } else {
+        activeMult = mult;
+      }
+      updateMultiplierButtons();
+    }
+
+    function updateMultiplierButtons() {
+      const btnD = document.getElementById('btn-double');
+      const btnT = document.getElementById('btn-triple');
+      const bullSub = document.getElementById('bull-sublabel');
+
+      btnD.classList.toggle('active-double', activeMult === 2);
+      btnT.classList.toggle('active-triple', activeMult === 3);
+
+      if (activeMult === 2) bullSub.textContent = 'BULLSEYE (50)';
+      else if (activeMult === 3) bullSub.textContent = 'BULLSEYE (50)';
+      else bullSub.textContent = '25 / 50';
+    }
+
+    /* =========================================
+       SVG DARTBOARD RENDERING
+       ========================================= */
+    function polarToCartesian(cx, cy, r, angleDeg) {
+      const rad = (angleDeg - 90) * Math.PI / 180.0;
+      return {
+        x: cx + r * Math.cos(rad),
+        y: cy + r * Math.sin(rad)
+      };
+    }
+
+    function describeSlice(cx, cy, rInner, rOuter, startAngle, endAngle) {
+      const p1 = polarToCartesian(cx, cy, rOuter, startAngle);
+      const p2 = polarToCartesian(cx, cy, rOuter, endAngle);
+      const p3 = polarToCartesian(cx, cy, rInner, endAngle);
+      const p4 = polarToCartesian(cx, cy, rInner, startAngle);
+
+      return [
+        `M ${p1.x} ${p1.y}`,
+        `A ${rOuter} ${rOuter} 0 0 1 ${p2.x} ${p2.y}`,
+        `L ${p3.x} ${p3.y}`,
+        `A ${rInner} ${rInner} 0 0 0 ${p4.x} ${p4.y}`,
+        'Z'
+      ].join(' ');
+    }
+
+    function renderPlayBoard() {
+      const svg = document.getElementById('play-dartboard');
+      svg.innerHTML = '';
+
+      const cx = 200, cy = 200;
+      const rInner = 46;
+      const rOuter = 188;
+      const rLabel = 128;
+      const currentTarget = currentGame ? currentGame.targets[currentGame.targetIndex] : null;
+
+      // Outer rim
+      const rim = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      rim.setAttribute('cx', cx);
+      rim.setAttribute('cy', cy);
+      rim.setAttribute('r', 194);
+      rim.setAttribute('fill', '#0f172a');
+      rim.setAttribute('stroke', '#334155');
+      rim.setAttribute('stroke-width', '3');
+      svg.appendChild(rim);
+
+      BOARD_ORDER.forEach((num, idx) => {
+        const startAngle = idx * 18 - 9;
+        const endAngle = startAngle + 18;
+        const isTarget = num === currentTarget;
+        const isEven = idx % 2 === 0;
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', describeSlice(cx, cy, rInner, rOuter, startAngle, endAngle));
+        path.setAttribute('id', `play-slice-${num}`);
+        path.setAttribute('class', `board-slice ${isTarget ? 'slice-target' : ''}`);
+        path.setAttribute('fill', isTarget ? '#0d9488' : (isEven ? '#1e293b' : '#0f172a'));
+        path.setAttribute('stroke', isTarget ? '#2dd4bf' : '#334155');
+        path.setAttribute('stroke-width', isTarget ? '3.5' : '1.5');
+        path.addEventListener('click', () => registerDart(num, activeMult));
+        svg.appendChild(path);
+
+        const midAngle = startAngle + 9;
+        const lp = polarToCartesian(cx, cy, rLabel, midAngle);
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', lp.x);
+        text.setAttribute('y', lp.y);
+        text.setAttribute('class', `slice-label ${isTarget ? 'slice-label-target' : ''}`);
+        text.textContent = num;
+        svg.appendChild(text);
+      });
+
+      // Center Bull circle
+      const isBullTarget = currentTarget === 25;
+      const bull = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      bull.setAttribute('cx', cx);
+      bull.setAttribute('cy', cy);
+      bull.setAttribute('r', rInner - 2);
+      bull.setAttribute('id', 'play-slice-25');
+      bull.setAttribute('class', `board-slice ${isBullTarget ? 'slice-target' : ''}`);
+      bull.setAttribute('fill', isBullTarget ? '#0d9488' : '#1e293b');
+      bull.setAttribute('stroke', isBullTarget ? '#2dd4bf' : '#475569');
+      bull.setAttribute('stroke-width', isBullTarget ? '3.5' : '2');
+      bull.addEventListener('click', () => registerDart(25, activeMult === 3 ? 2 : activeMult));
+      svg.appendChild(bull);
+
+      const bullText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      bullText.setAttribute('x', cx);
+      bullText.setAttribute('y', cy);
+      bullText.setAttribute('class', `slice-label ${isBullTarget ? 'slice-label-target' : ''}`);
+      bullText.setAttribute('font-size', '13');
+      bullText.textContent = 'BULL';
+      svg.appendChild(bullText);
+    }
+
+    function flashSlice(num, color) {
+      const el = document.getElementById(`play-slice-${num}`);
+      if (!el) return;
+      const orig = el.getAttribute('fill');
+      el.setAttribute('fill', color);
+      setTimeout(() => {
+        if (document.getElementById(`play-slice-${num}`)) {
+          renderPlayBoard();
+        }
+      }, 220);
+    }
+
+    /* =========================================
+       GAME LOGIC
+       ========================================= */
+    function formatTarget(num, mode) {
+      if (num === 25) return 'BULL';
+      if (mode === 'double') return `D${num}`;
+      if (mode === 'triple') return `T${num}`;
+      return `${num}`;
+    }
+
+    function formatDart(num, mult) {
+      if (num === 0) return 'MISS';
+      if (num === 25) return mult === 2 ? 'BULLSEYE (50)' : 'BULL (25)';
+      if (mult === 2) return `D${num}`;
+      if (mult === 3) return `T${num}`;
+      return `${num}`;
+    }
+
+    function getModeLabel(mode) {
+      if (mode === 'double') return 'Nur Double';
+      if (mode === 'triple') return 'Nur Triple';
+      return 'Single / Alle';
+    }
+
+    function setFeedback(text, cls) {
+      const el = document.getElementById('ui-feedback');
+      el.textContent = text;
+      el.className = `feedback-banner ${cls}`;
+    }
+
+    function registerDart(hitNum, mult) {
+      if (!currentGame) return;
+
+      const target = currentGame.targets[currentGame.targetIndex];
+      const prevSnapshot = {
+        targetIndex: currentGame.targetIndex,
+        darts: currentGame.darts,
+        hits: currentGame.hits,
+        misses: currentGame.misses,
+        perTarget: JSON.parse(JSON.stringify(currentGame.perTarget)),
+        target
+      };
+
+      if (!currentGame.perTarget[target]) {
+        currentGame.perTarget[target] = { attempts: 0, hits: 0 };
+      }
+
+      let isHit = false;
+      let jump = 1;
+
+      if (hitNum === target) {
+        if (currentGame.mode === 'single') {
+          isHit = true;
+          if (currentGame.allowJumps && target !== 25) {
+            jump = mult; // 1, 2, or 3
+          }
+        } else if (currentGame.mode === 'double') {
+          isHit = (target === 25 ? true : mult === 2);
+        } else if (currentGame.mode === 'triple') {
+          isHit = (target === 25 ? true : mult === 3);
+        }
+      }
+
+      currentGame.darts++;
+      currentGame.perTarget[target].attempts++;
+
+      if (isHit) {
+        currentGame.hits++;
+        currentGame.perTarget[target].hits++;
+        currentGame.targetIndex += jump;
+        flashSlice(hitNum, '#14b8a6');
+        if (jump > 1) {
+          setFeedback(`Treffer ${formatDart(hitNum, mult)}! +${jump} Felder gesprungen!`, 'feedback-jump');
+        } else {
+          setFeedback(`Treffer: ${formatDart(hitNum, mult)}!`, 'feedback-hit');
+        }
+      } else {
+        currentGame.misses++;
+        if (hitNum > 0) flashSlice(hitNum, '#ef4444');
+        const label = hitNum === 0 ? 'Daneben (MISS)' : `Falsch (${formatDart(hitNum, mult)})`;
+        setFeedback(`${label} – Ziel war ${formatTarget(target, currentGame.mode)}`, 'feedback-miss');
+      }
+
+      currentGame.history.push(prevSnapshot);
+
+      // Reset multiplier back to Single automatically
+      activeMult = 1;
+      updateMultiplierButtons();
+
+      // Check round completion
+      if (currentGame.targetIndex >= currentGame.targets.length) {
+        finishGame();
+        return;
+      }
+
+      renderPlayBoard();
+      updateGameUI();
+    }
+
+    function undoDart() {
+      if (!currentGame || currentGame.history.length === 0) return;
+      const last = currentGame.history.pop();
+      currentGame.targetIndex = last.targetIndex;
+      currentGame.darts = last.darts;
+      currentGame.hits = last.hits;
+      currentGame.misses = last.misses;
+      currentGame.perTarget = last.perTarget;
+
+      activeMult = 1;
+      updateMultiplierButtons();
+      setFeedback('Letzter Dart rückgängig gemacht.', '');
+      renderPlayBoard();
+      updateGameUI();
+    }
+
+    function updateGameUI() {
+      if (!currentGame) return;
+      const target = currentGame.targets[currentGame.targetIndex];
+      const rate = currentGame.darts > 0 ? Math.round((currentGame.hits / currentGame.darts) * 100) : 0;
+      const total = currentGame.targets.length;
+
+      document.getElementById('ui-target').textContent = formatTarget(target, currentGame.mode);
+      document.getElementById('ui-darts').textContent = currentGame.darts;
+      document.getElementById('ui-hits').textContent = currentGame.hits;
+      document.getElementById('ui-misses').textContent = currentGame.misses;
+      document.getElementById('ui-rate').textContent = `${rate}%`;
+
+      document.getElementById('ui-mode-label').textContent =
+        `Modus: ${getModeLabel(currentGame.mode)}${currentGame.allowJumps ? ' (Sprünge)' : ''}`;
+      document.getElementById('ui-progress-text').textContent = `${currentGame.targetIndex} / ${total}`;
+      document.getElementById('ui-progress-fill').style.width = `${Math.min(100, (currentGame.targetIndex / total) * 100)}%`;
+
+      document.getElementById('btn-undo').disabled = currentGame.history.length === 0;
+    }
+
+    function finishGame() {
+      const rate = currentGame.darts > 0 ? Math.round((currentGame.hits / currentGame.darts) * 100) : 0;
+      const avgPerTarget = (currentGame.darts / currentGame.targets.length).toFixed(1);
+
+      // Save session to store
+      store.sessions.unshift({
+        id: Date.now(),
+        date: new Date().toISOString(),
+        mode: currentGame.mode,
+        allowJumps: currentGame.allowJumps,
+        includeBull: currentGame.includeBull,
+        darts: currentGame.darts,
+        hits: currentGame.hits,
+        misses: currentGame.misses,
+        hitRate: rate
+      });
+
+      // Merge per-target stats
+      Object.entries(currentGame.perTarget).forEach(([target, st]) => {
+        if (!store.targetStats[target]) {
+          store.targetStats[target] = { attempts: 0, hits: 0 };
+        }
+        store.targetStats[target].attempts += st.attempts;
+        store.targetStats[target].hits += st.hits;
+      });
+
+      saveStore();
+
+      // Update summary UI
+      document.getElementById('sum-mode-text').textContent =
+        `Around the Clock – ${getModeLabel(currentGame.mode)}${currentGame.includeBull ? ' + Bull' : ''}`;
+      document.getElementById('sum-darts').textContent = currentGame.darts;
+      document.getElementById('sum-rate').textContent = `${rate}%`;
+      document.getElementById('sum-avg-target').textContent = avgPerTarget;
+      document.getElementById('sum-hits').textContent = currentGame.hits;
+
+      document.getElementById('view-game').classList.add('hidden');
+      document.getElementById('view-summary').classList.remove('hidden');
+    }
+
+    /* =========================================
+       STATISTICS & HEATMAP
+       ========================================= */
+    function renderStats() {
+      const sessions = store.sessions;
+      document.getElementById('stat-sessions').textContent = sessions.length;
+
+      if (sessions.length === 0) {
+        document.getElementById('stat-best').textContent = '–';
+        document.getElementById('stat-hitrate').textContent = '0%';
+        document.getElementById('stat-avg-round').textContent = '–';
+      } else {
+        const best = Math.min(...sessions.map(s => s.darts));
+        const totalDarts = sessions.reduce((acc, s) => acc + s.darts, 0);
+        const totalHits = sessions.reduce((acc, s) => acc + s.hits, 0);
+        const avgRate = totalDarts > 0 ? Math.round((totalHits / totalDarts) * 100) : 0;
+        const avgRound = (totalDarts / sessions.length).toFixed(1);
+
+        document.getElementById('stat-best').textContent = best;
+        document.getElementById('stat-hitrate').textContent = `${avgRate}%`;
+        document.getElementById('stat-avg-round').textContent = avgRound;
+      }
+
+      renderHeatmap();
+      renderHistory();
+    }
+
+    function getHeatColor(num) {
+      const st = store.targetStats[num];
+      if (!st || st.attempts === 0) return '#334155'; // no data
+      const rate = (st.hits / st.attempts) * 100;
+      if (rate >= 50) return '#0f766e'; // strong petrol/green
+      if (rate >= 25) return '#b45309'; // average amber
+      return '#b91c1c'; // problem field red
+    }
+
+    function showHeatmapTooltip(num) {
+      const st = store.targetStats[num];
+      const name = num === 25 ? 'BULL' : `Feld ${num}`;
+      const el = document.getElementById('heatmap-tooltip');
+
+      if (!st || st.attempts === 0) {
+        el.textContent = `${name}: Noch keine Würfe aufgezeichnet.`;
+        return;
+      }
+      const rate = Math.round((st.hits / st.attempts) * 100);
+      const avgDarts = st.hits > 0 ? (st.attempts / st.hits).toFixed(1) : '–';
+      el.textContent = `${name}: Ø ${avgDarts} Darts | ${rate}% Treffer (${st.hits}/${st.attempts})`;
+    }
+
+    function renderHeatmap() {
+      const svg = document.getElementById('heatmap-dartboard');
+      svg.innerHTML = '';
+
+      const cx = 200, cy = 200;
+      const rInner = 46;
+      const rOuter = 188;
+      const rLabel = 128;
+
+      BOARD_ORDER.forEach((num, idx) => {
+        const startAngle = idx * 18 - 9;
+        const endAngle = startAngle + 18;
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', describeSlice(cx, cy, rInner, rOuter, startAngle, endAngle));
+        path.setAttribute('class', 'board-slice');
+        path.setAttribute('fill', getHeatColor(num));
+        path.setAttribute('stroke', '#0f172a');
+        path.setAttribute('stroke-width', '2');
+        path.addEventListener('click', () => showHeatmapTooltip(num));
+        svg.appendChild(path);
+
+        const lp = polarToCartesian(cx, cy, rLabel, startAngle + 9);
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', lp.x);
+        text.setAttribute('y', lp.y);
+        text.setAttribute('class', 'slice-label');
+        text.textContent = num;
+        svg.appendChild(text);
+      });
+
+      const bull = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      bull.setAttribute('cx', cx);
+      bull.setAttribute('cy', cy);
+      bull.setAttribute('r', rInner - 2);
+      bull.setAttribute('class', 'board-slice');
+      bull.setAttribute('fill', getHeatColor(25));
+      bull.setAttribute('stroke', '#0f172a');
+      bull.setAttribute('stroke-width', '2');
+      bull.addEventListener('click', () => showHeatmapTooltip(25));
+      svg.appendChild(bull);
+
+      const bullText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      bullText.setAttribute('x', cx);
+      bullText.setAttribute('y', cy);
+      bullText.setAttribute('class', 'slice-label');
+      bullText.setAttribute('font-size', '13');
+      bullText.textContent = 'BULL';
+      svg.appendChild(bullText);
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('history-list');
+      if (store.sessions.length === 0) {
+        container.innerHTML = '<div class="empty-state">Noch keine Runden gespeichert. Starte dein erstes Training!</div>';
+        return;
+      }
+
+      container.innerHTML = store.sessions.map(s => {
+        const d = new Date(s.date);
+        const dateStr = d.toLocaleDateString('de-DE', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+        return `
+          <div class="history-item">
+            <div class="history-left">
+              <div class="history-mode">${getModeLabel(s.mode)}${s.allowJumps ? ' · Sprünge' : ''}${s.includeBull ? ' + Bull' : ''}</div>
+              <div class="history-date">${dateStr} Uhr</div>
+            </div>
+            <div class="history-right">
+              <div class="history-darts">${s.darts} Darts</div>
+              <div class="history-rate">${s.hitRate}% Quote</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =========================================
+       BACKUP / IMPORT / RESET
+       ========================================= */
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const date = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `around-the-clock-backup-${date}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function triggerImport() {
+      document.getElementById('import-file-input').click();
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.sessions) || !parsed.targetStats) {
+            throw new Error('Ungültiges Format');
+          }
+          store = parsed;
+          saveStore();
+          renderStats();
+          openModal('Import erfolgreich', 'Dein Backup wurde geladen und gespeichert.', () => {}, true);
+        } catch (err) {
+          openModal('Fehler', 'Die Datei konnte nicht importiert werden. Bitte prüfe das JSON-Format.', () => {}, true);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function confirmDeleteData() {
+      openModal(
+        'Alle Daten löschen?',
+        'Alle gespeicherten Runden und deine Heatmap-Statistik werden unwiderruflich entfernt.',
+        () => {
+          store = defaultStore();
+          saveStore();
+          renderStats();
+        }
+      );
+    }
+
+    /* =========================================
+       MODAL HELPER (NO alert / confirm)
+       ========================================= */
+    function openModal(title, message, onConfirm, isInfoOnly = false) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      const confirmBtn = document.getElementById('modal-confirm-btn');
+      confirmBtn.textContent = isInfoOnly ? 'OK' : 'Ja, sicher';
+      modalCallback = onConfirm;
+      confirmBtn.onclick = () => {
+        closeModal();
+        if (modalCallback) modalCallback();
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
