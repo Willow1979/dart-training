@@ -1125,6 +1125,81 @@
     }
 
     /* =========================================
+       UI & NAVIGATION HELPERS
+       ========================================= */
+    function switchTab(tab) {
+      const isTraining = tab === 'training';
+      document.getElementById('tab-training').classList.toggle('hidden', !isTraining);
+      document.getElementById('tab-stats').classList.toggle('hidden', isTraining);
+      document.getElementById('nav-training').classList.toggle('active', isTraining);
+      document.getElementById('nav-stats').classList.toggle('active', !isTraining);
+      if (!isTraining) {
+        renderStats();
+      }
+    }
+
+    function getModeLabel(mode) {
+      if (mode === 'double') return 'Nur Double';
+      if (mode === 'triple') return 'Nur Triple';
+      return 'Alle (S/D/T)';
+    }
+
+    function selectMode(mode) {
+      setupState.mode = mode;
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+      document.getElementById('jump-option-row').classList.toggle('hidden', mode !== 'all');
+      document.getElementById('setup-summary-badge').textContent = getModeLabel(mode);
+    }
+
+    function toggleMultiplier(mult) {
+      activeMult = activeMult === mult ? 1 : mult;
+      updateMultiplierUI();
+    }
+
+    function updateMultiplierUI() {
+      document.getElementById('btn-double').classList.toggle('active-double', activeMult === 2);
+      document.getElementById('btn-triple').classList.toggle('active-triple', activeMult === 3);
+      document.getElementById('bull-sublabel').textContent =
+        activeMult === 1 ? 'S-Bull (25)' : 'D-Bull (50)';
+    }
+
+    function startNewRound() {
+      setupState.allowJumps = document.getElementById('opt-jumps').checked;
+      setupState.includeBull = document.getElementById('opt-bull').checked;
+
+      const targets = [];
+      for (let i = 1; i <= 20; i++) targets.push(i);
+      if (setupState.includeBull) targets.push(25);
+
+      currentGame = {
+        mode: setupState.mode,
+        allowJumps: setupState.mode === 'all' ? setupState.allowJumps : false,
+        includeBull: setupState.includeBull,
+        targets,
+        targetIndex: 0,
+        darts: 0,
+        hits: 0,
+        wrongFieldHits: 0,
+        boardMisses: 0,
+        sessionStats: {},
+        history: []
+      };
+
+      activeMult = 1;
+      updateMultiplierUI();
+      clearActiveGame();
+
+      document.getElementById('summary-section').classList.add('hidden');
+      document.getElementById('active-round-section').classList.remove('hidden');
+      setFeedback('Tippe auf das getroffene Feld (auch Fehltreffer!) oder MISS.', '');
+
+      renderPlayBoard();
+      updateGameUI();
+    }
+
+    /* =========================================
        SVG DARTBOARD GEOMETRY
        ========================================= */
     function polarToCartesian(cx, cy, r, angleDeg) {
@@ -1447,45 +1522,6 @@
 
     function finishRound() {
       saveSessionAndReset(true);
-    }
-
-    function finishRound() {
-      const rate = currentGame.darts > 0 ? Math.round((currentGame.hits / currentGame.darts) * 100) : 0;
-
-      // Save session
-      store.sessions.unshift({
-        id: Date.now(),
-        date: new Date().toISOString(),
-        mode: currentGame.mode,
-        allowJumps: currentGame.allowJumps,
-        includeBull: currentGame.includeBull,
-        darts: currentGame.darts,
-        hits: currentGame.hits,
-        wrongFieldHits: currentGame.wrongFieldHits,
-        boardMisses: currentGame.boardMisses,
-        hitRate: rate
-      });
-
-      // Merge per-field stats
-      Object.entries(currentGame.sessionStats).forEach(([field, delta]) => {
-        if (!store.stats[field]) store.stats[field] = createEmptyTargetStat();
-        store.stats[field].targetHits += delta.targetHits;
-        store.stats[field].targetMisses += delta.targetMisses;
-        store.stats[field].accidentalHits += delta.accidentalHits;
-      });
-
-      saveStore();
-
-      // Summary UI
-      document.getElementById('sum-mode-text').textContent =
-        `${getModeLabel(currentGame.mode)}${currentGame.includeBull ? ' + Bull' : ''}`;
-      document.getElementById('sum-darts').textContent = currentGame.darts;
-      document.getElementById('sum-rate').textContent = `${rate}%`;
-      document.getElementById('sum-hits').textContent = currentGame.hits;
-      document.getElementById('sum-wrong').textContent = currentGame.wrongFieldHits;
-
-      document.getElementById('active-round-section').classList.add('hidden');
-      document.getElementById('summary-section').classList.remove('hidden');
     }
 
     /* =========================================
