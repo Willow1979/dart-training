@@ -10,30 +10,72 @@
        DESIGN TOKENS & RESET
        ========================================= */
     :root {
-      --bg-main: #0f172a;        /* Slate 900 */
-      --bg-card: #1e293b;        /* Slate 800 */
-      --bg-card-hover: #273549;
-      --border: #334155;         /* Slate 700 */
-      --text-main: #f1f5f9;      /* Slate 100 */
-      --text-muted: #94a3b8;     /* Slate 400 */
-      --petrol: #0d9488;         /* Teal 600 */
-      --petrol-bright: #14b8a6;  /* Teal 500 */
-      --petrol-light: #2dd4bf;   /* Teal 400 */
+      --bg-main: #0b1120;        /* Deep Dark Navy */
+      --bg-card: #111827;        /* Dark Slate Card */
+      --bg-card-hover: #1f2937;
+      --border: #1e293b;         /* Subtle Slate Border */
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --petrol: #0d9488;
+      --petrol-dark: #0f766e;
+      --petrol-bright: #14b8a6;
+      --petrol-light: #2dd4bf;
       --petrol-glow: rgba(20, 184, 166, 0.35);
-      --orange: #f97316;         /* Orange 500 (Fehltreffer) */
+      --orange: #f97316;
       --amber: #f59e0b;
       --red: #ef4444;
-      --green: #10b981;
       --nav-height: 68px;
       --radius: 16px;
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
+    .btn-finish-early {
+      width: 100%;
+      margin-top: 10px;
+      background: rgba(15, 118, 110, 0.18);
+      color: var(--petrol-light);
+      border: 1.5px solid rgba(45, 212, 191, 0.45);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 12px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
+    .btn-finish-early:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      border-color: var(--border);
+      color: var(--text-muted);
+      background: var(--bg-main);
+    }
+
+    .badge-partial {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .badge-complete {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+      background: rgba(20, 184, 166, 0.16);
+      color: var(--petrol-light);
+      border: 1px solid rgba(45, 212, 191, 0.35);
     }
 
     body {
@@ -835,6 +877,11 @@
             </button>
           </div>
 
+          <button id="btn-finish-early" class="btn-finish-early" onclick="confirmFinishEarly()" disabled>
+            <span>🏁</span>
+            <span>Training abschließen</span>
+          </button>
+
           <div id="ui-feedback" class="feedback-banner">
             Tippe auf das getroffene Feld (auch Fehltreffer!) oder MISS.
           </div>
@@ -873,26 +920,26 @@
 
     <!-- =====================================
          TAB 2: STATISTIK
-         ===================================== -->
+    <!-- TAB 2: STATISTIK -->
     <main id="tab-stats" class="hidden">
 
       <!-- KPI-Karten -->
       <div class="kpi-grid">
         <div class="kpi-box">
           <div class="kpi-val" id="stat-best">–</div>
-          <div class="kpi-lbl">Bestmarke (Darts)</div>
+          <div class="kpi-lbl">Bestmarke (Komplett)</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-val" id="stat-rounds">0</div>
-          <div class="kpi-lbl">Gespielte Runden</div>
+          <div class="kpi-lbl">Gespielte Sessions</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-val" id="stat-rate">0%</div>
-          <div class="kpi-lbl">Trefferquote (%)</div>
+          <div class="kpi-lbl">Trefferquote gesamt</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-val" id="stat-avg-darts">–</div>
-          <div class="kpi-lbl">Ø Darts / Runde</div>
+          <div class="kpi-lbl">Ø Darts (Komplett)</div>
         </div>
       </div>
 
@@ -950,7 +997,7 @@
       <h3 id="modal-title">Bestätigen</h3>
       <p id="modal-message">Bist du sicher?</p>
       <div class="modal-btns">
-        <button class="btn-secondary" onclick="closeModal()">Abbrechen</button>
+        <button id="modal-cancel-btn" class="btn-secondary" onclick="closeModal()">Abbrechen</button>
         <button id="modal-confirm-btn" class="btn-danger">OK</button>
       </div>
     </div>
@@ -1377,6 +1424,74 @@
       document.getElementById('ui-mode-label').textContent =
         `Modus: ${getModeLabel(currentGame.mode)}${currentGame.allowJumps ? ' · Sprünge' : ''}`;
       document.getElementById('btn-undo').disabled = currentGame.history.length === 0;
+      document.getElementById('btn-finish-early').disabled = currentGame.darts === 0;
+    }
+
+    function confirmFinishEarly() {
+      if (!currentGame || currentGame.darts === 0) return;
+      const reached = formatTarget(currentGame.targets[currentGame.targetIndex], currentGame.mode);
+      openModal(
+        'Training abschließen?',
+        `Du bist aktuell bei Ziel ${reached} (${currentGame.darts} Darts). Möchtest du diese Teilrunde speichern & beenden?`,
+        () => saveSessionAndReset(false),
+        false,
+        'Speichern & beenden',
+        'Weiter spielen',
+        false
+      );
+    }
+
+    function saveSessionAndReset(isCompleted) {
+      const rate = currentGame.darts > 0 ? Math.round((currentGame.hits / currentGame.darts) * 100) : 0;
+      const reachedTarget = isCompleted
+        ? (currentGame.includeBull ? 'BULL' : '20')
+        : formatTarget(currentGame.targets[currentGame.targetIndex], currentGame.mode);
+
+      // Save session
+      store.sessions.unshift({
+        id: Date.now(),
+        date: new Date().toISOString(),
+        mode: currentGame.mode,
+        allowJumps: currentGame.allowJumps,
+        includeBull: currentGame.includeBull,
+        completed: isCompleted,
+        reachedTarget,
+        darts: currentGame.darts,
+        hits: currentGame.hits,
+        wrongFieldHits: currentGame.wrongFieldHits,
+        boardMisses: currentGame.boardMisses,
+        hitRate: rate
+      });
+
+      // Merge per-field stats
+      Object.entries(currentGame.sessionStats).forEach(([field, delta]) => {
+        if (!store.stats[field]) store.stats[field] = createEmptyTargetStat();
+        store.stats[field].targetHits += delta.targetHits;
+        store.stats[field].targetMisses += delta.targetMisses;
+        store.stats[field].accidentalHits += delta.accidentalHits;
+      });
+
+      saveStore();
+
+      if (isCompleted) {
+        // Summary UI for completed round
+        document.getElementById('sum-mode-text').textContent =
+          `${getModeLabel(currentGame.mode)}${currentGame.includeBull ? ' + Bull' : ''} · Komplett`;
+        document.getElementById('sum-darts').textContent = currentGame.darts;
+        document.getElementById('sum-rate').textContent = `${rate}%`;
+        document.getElementById('sum-hits').textContent = currentGame.hits;
+        document.getElementById('sum-wrong').textContent = currentGame.wrongFieldHits;
+
+        document.getElementById('active-round-section').classList.add('hidden');
+        document.getElementById('summary-section').classList.remove('hidden');
+      } else {
+        startNewRound();
+        setFeedback(`Teilrunde bis ${reachedTarget} gespeichert!`, 'feedback-hit');
+      }
+    }
+
+    function finishRound() {
+      saveSessionAndReset(true);
     }
 
     function finishRound() {
@@ -1430,6 +1545,7 @@
 
     function renderStats() {
       const sessions = store.sessions;
+      const completedSessions = sessions.filter(s => s.completed !== false);
       document.getElementById('stat-rounds').textContent = sessions.length;
 
       if (sessions.length === 0) {
@@ -1437,15 +1553,21 @@
         document.getElementById('stat-rate').textContent = '0%';
         document.getElementById('stat-avg-darts').textContent = '–';
       } else {
-        const best = Math.min(...sessions.map(s => s.darts));
         const totalDarts = sessions.reduce((acc, s) => acc + s.darts, 0);
         const totalHits = sessions.reduce((acc, s) => acc + s.hits, 0);
         const avgRate = totalDarts > 0 ? Math.round((totalHits / totalDarts) * 100) : 0;
-        const avgDarts = (totalDarts / sessions.length).toFixed(1);
-
-        document.getElementById('stat-best').textContent = best;
         document.getElementById('stat-rate').textContent = `${avgRate}%`;
-        document.getElementById('stat-avg-darts').textContent = avgDarts;
+
+        if (completedSessions.length > 0) {
+          const best = Math.min(...completedSessions.map(s => s.darts));
+          const compDarts = completedSessions.reduce((acc, s) => acc + s.darts, 0);
+          const avgDarts = (compDarts / completedSessions.length).toFixed(1);
+          document.getElementById('stat-best').textContent = best;
+          document.getElementById('stat-avg-darts').textContent = avgDarts;
+        } else {
+          document.getElementById('stat-best').textContent = '–';
+          document.getElementById('stat-avg-darts').textContent = '–';
+        }
       }
 
       renderHeatmap();
@@ -1588,10 +1710,15 @@
           hour: '2-digit',
           minute: '2-digit'
         });
+        const isComplete = s.completed !== false;
+        const badge = isComplete
+          ? '<span class="badge-complete">Komplett</span>'
+          : `<span class="badge-partial">Teilrunde (bis ${s.reachedTarget || '?'})</span>`;
+
         return `
           <div class="history-item">
             <div>
-              <div class="history-mode">${getModeLabel(s.mode)}${s.allowJumps ? ' · Sprünge' : ''}${s.includeBull ? ' + Bull' : ''}</div>
+              <div class="history-mode">${getModeLabel(s.mode)}${s.allowJumps ? ' · Sprünge' : ''}${s.includeBull ? ' + Bull' : ''}${badge}</div>
               <div class="history-date">${dateStr} Uhr</div>
             </div>
             <div>
@@ -1604,14 +1731,15 @@
     }
 
     /* =========================================
-       BACKUP / IMPORT / RESET
+       BACKUP & RESET
        ========================================= */
     function exportBackup() {
-      const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+      const dataStr = JSON.stringify(store, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `around-the-clock-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `dart-training-backup-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1626,28 +1754,34 @@
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = e => {
+      reader.onload = (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
           if (!Array.isArray(parsed.sessions) || !parsed.stats) {
-            throw new Error('Ungültiges Format');
+            openModal('Import fehlgeschlagen', 'Die ausgewählte Datei enthält keine gültigen Backup-Daten.', null, true);
+            return;
           }
+          for (let i = 1; i <= 20; i++) {
+            if (!parsed.stats[i]) parsed.stats[i] = createEmptyTargetStat();
+          }
+          if (!parsed.stats[25]) parsed.stats[25] = createEmptyTargetStat();
           store = parsed;
           saveStore();
           renderStats();
-          openModal('Import erfolgreich', 'Dein Backup wurde erfolgreich geladen.', null, true);
+          openModal('Import erfolgreich', `Backup wurde geladen (${store.sessions.length} Sessions).`, null, true);
         } catch (err) {
-          openModal('Fehler beim Import', 'Bitte wähle eine gültige Backup-JSON-Datei.', null, true);
+          openModal('Import fehlgeschlagen', 'Die JSON-Datei konnte nicht gelesen werden.', null, true);
+        } finally {
+          event.target.value = '';
         }
       };
       reader.readAsText(file);
-      event.target.value = '';
     }
 
     function confirmResetAll() {
       openModal(
-        'Daten zurücksetzen?',
-        'Alle gespeicherten Runden, Quoten und Streubild-Daten werden gelöscht.',
+        'Alle Daten löschen?',
+        'Möchtest du wirklich alle gespeicherten Sessions und deine Heatmap-Statistiken unwiderruflich zurücksetzen?',
         () => {
           store = defaultStore();
           saveStore();
@@ -1659,11 +1793,25 @@
     /* =========================================
        MODAL HELPER (no alert/confirm)
        ========================================= */
-    function openModal(title, message, onConfirm, infoOnly = false) {
+    function openModal(
+      title,
+      message,
+      onConfirm,
+      infoOnly = false,
+      confirmText = 'Ja, löschen',
+      cancelText = 'Abbrechen',
+      isDanger = true
+    ) {
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-message').textContent = message;
+      const cancelBtn = document.getElementById('modal-cancel-btn');
+      cancelBtn.textContent = cancelText;
+      cancelBtn.classList.toggle('hidden', infoOnly);
+
       const btn = document.getElementById('modal-confirm-btn');
-      btn.textContent = infoOnly ? 'OK' : 'Ja, löschen';
+      btn.textContent = infoOnly ? 'OK' : confirmText;
+      btn.className = isDanger && !infoOnly ? 'btn-danger' : 'btn-primary';
+      btn.style.marginTop = '0';
       btn.onclick = () => {
         closeModal();
         if (onConfirm) onConfirm();
