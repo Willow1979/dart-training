@@ -10,15 +10,17 @@
        DESIGN TOKENS & RESET
        ========================================= */
     :root {
-      --bg-main: #0f172a;       /* Slate 900 */
-      --bg-card: #1e293b;       /* Slate 800 */
+      --bg-main: #0f172a;        /* Slate 900 */
+      --bg-card: #1e293b;        /* Slate 800 */
       --bg-card-hover: #273549;
-      --border: #334155;        /* Slate 700 */
-      --text-main: #f1f5f9;     /* Slate 100 */
-      --text-muted: #94a3b8;    /* Slate 400 */
-      --petrol: #0d9488;        /* Teal 600 */
-      --petrol-bright: #14b8a6; /* Teal 500 */
+      --border: #334155;         /* Slate 700 */
+      --text-main: #f1f5f9;      /* Slate 100 */
+      --text-muted: #94a3b8;     /* Slate 400 */
+      --petrol: #0d9488;         /* Teal 600 */
+      --petrol-bright: #14b8a6;  /* Teal 500 */
+      --petrol-light: #2dd4bf;   /* Teal 400 */
       --petrol-glow: rgba(20, 184, 166, 0.35);
+      --orange: #f97316;         /* Orange 500 (Fehltreffer) */
       --amber: #f59e0b;
       --red: #ef4444;
       --green: #10b981;
@@ -57,7 +59,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       padding: 4px 2px;
     }
 
@@ -71,7 +73,7 @@
     }
 
     .app-title span.accent {
-      color: var(--petrol-bright);
+      color: var(--petrol-light);
     }
 
     .badge-solo {
@@ -80,9 +82,9 @@
       text-transform: uppercase;
       letter-spacing: 0.05em;
       background: rgba(20, 184, 166, 0.15);
-      color: var(--petrol-bright);
-      border: 1px solid rgba(20, 184, 166, 0.4);
-      padding: 3px 8px;
+      color: var(--petrol-light);
+      border: 1px solid rgba(45, 212, 191, 0.4);
+      padding: 3px 9px;
       border-radius: 999px;
     }
 
@@ -98,7 +100,7 @@
     }
 
     .section-title {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--text-muted);
@@ -123,114 +125,80 @@
     }
 
     /* =========================================
-       SETUP VIEW
+       SETTINGS / SETUP ACCORDION & CONTROLS
        ========================================= */
+    .setup-details summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .setup-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .setup-details[open] summary {
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.7);
+    }
+
     .mode-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .mode-btn {
       background: var(--bg-main);
       border: 1.5px solid var(--border);
-      color: var(--text-main);
+      color: var(--text-muted);
       border-radius: 12px;
-      padding: 12px 14px;
-      text-align: left;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      padding: 10px 6px;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
     }
 
     .mode-btn.active {
-      border-color: var(--petrol-bright);
-      background: rgba(13, 148, 136, 0.18);
-      box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.15);
+      border-color: var(--petrol-light);
+      background: rgba(13, 148, 136, 0.22);
+      color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.15);
     }
 
-    .mode-btn-title {
-      font-weight: 700;
-      font-size: 0.98rem;
-    }
-
-    .mode-btn-desc {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .toggle-row {
+    .option-row {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 10px 4px;
-      border-top: 1px solid rgba(51, 65, 85, 0.6);
-    }
-
-    .toggle-label {
-      font-size: 0.9rem;
+      justify-content: space-between;
+      padding: 8px 2px;
+      font-size: 0.86rem;
       font-weight: 600;
     }
 
-    .toggle-sub {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    .switch {
-      position: relative;
-      display: inline-block;
-      width: 46px;
-      height: 26px;
-      flex-shrink: 0;
-    }
-
-    .switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-
-    .slider {
-      position: absolute;
-      cursor: pointer;
-      inset: 0;
-      background-color: var(--border);
-      transition: 0.2s;
-      border-radius: 999px;
-    }
-
-    .slider:before {
-      position: absolute;
-      content: "";
-      height: 20px;
+    .option-row input[type="checkbox"] {
       width: 20px;
-      left: 3px;
-      bottom: 3px;
-      background-color: white;
-      transition: 0.2s;
-      border-radius: 50%;
-    }
-
-    input:checked + .slider {
-      background-color: var(--petrol-bright);
-    }
-
-    input:checked + .slider:before {
-      transform: translateX(20px);
+      height: 20px;
+      accent-color: var(--petrol-bright);
+      cursor: pointer;
     }
 
     .btn-primary {
       width: 100%;
       background: linear-gradient(135deg, var(--petrol), var(--petrol-bright));
-      color: white;
+      color: #ffffff;
       font-weight: 700;
-      font-size: 1rem;
-      padding: 14px;
-      border-radius: 14px;
+      font-size: 0.96rem;
+      padding: 13px;
+      border-radius: 13px;
       box-shadow: 0 4px 14px rgba(13, 148, 136, 0.35);
+      margin-top: 8px;
     }
 
     .btn-secondary {
@@ -238,8 +206,8 @@
       color: var(--text-main);
       border: 1px solid var(--border);
       font-weight: 600;
-      font-size: 0.88rem;
-      padding: 10px 14px;
+      font-size: 0.85rem;
+      padding: 10px 12px;
       border-radius: 12px;
     }
 
@@ -249,19 +217,18 @@
       border: 1px solid rgba(239, 68, 68, 0.35);
       font-weight: 600;
       font-size: 0.85rem;
-      padding: 10px 14px;
+      padding: 10px 12px;
       border-radius: 12px;
     }
 
     /* =========================================
-       ACTIVE GAME HEADER
+       ACTIVE GAME STATUS BAR
        ========================================= */
     .game-status-bar {
       display: grid;
-      grid-template-columns: 1.2fr 1fr;
+      grid-template-columns: 1.15fr 1fr;
       gap: 10px;
       align-items: center;
-      margin-bottom: 10px;
     }
 
     .target-badge {
@@ -273,17 +240,17 @@
     }
 
     .target-label {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: rgba(255, 255, 255, 0.85);
+      color: rgba(255, 255, 255, 0.88);
     }
 
     .target-value {
-      font-size: 1.9rem;
+      font-size: 2rem;
       font-weight: 900;
-      line-height: 1.1;
+      line-height: 1.08;
       color: #ffffff;
     }
 
@@ -302,20 +269,20 @@
     }
 
     .mini-stat-val {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 800;
       color: var(--text-main);
     }
 
     .mini-stat-lbl {
-      font-size: 0.65rem;
+      font-size: 0.62rem;
       color: var(--text-muted);
       text-transform: uppercase;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .progress-wrap {
-      margin-top: 6px;
+      margin-top: 8px;
     }
 
     .progress-meta {
@@ -338,7 +305,7 @@
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--petrol), var(--petrol-bright));
+      background: linear-gradient(90deg, var(--petrol), var(--petrol-light));
       transition: width 0.25s ease;
     }
 
@@ -348,9 +315,8 @@
     .board-controls-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
       gap: 10px;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .mult-btn {
@@ -358,31 +324,25 @@
       padding: 13px 10px;
       border-radius: 14px;
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       letter-spacing: 0.04em;
       background: var(--bg-main);
       color: var(--text-muted);
       border: 2px solid var(--border);
     }
 
-    .mult-btn.active-double {
-      background: #0d9488;
-      border-color: #2dd4bf;
-      color: #fff;
-      box-shadow: 0 0 14px rgba(45, 212, 191, 0.45);
-    }
-
+    .mult-btn.active-double,
     .mult-btn.active-triple {
-      background: #d97706;
-      border-color: #fbbf24;
-      color: #fff;
-      box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+      background: var(--petrol);
+      border-color: var(--petrol-light);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(45, 212, 191, 0.45);
     }
 
     .dartboard-wrap {
       position: relative;
       width: 100%;
-      max-width: 370px;
+      max-width: 380px;
       margin: 0 auto;
       user-select: none;
     }
@@ -396,26 +356,7 @@
 
     .board-slice {
       cursor: pointer;
-      transition: fill 0.15s ease, stroke 0.15s ease;
-    }
-
-    .board-slice:active {
-      opacity: 0.85;
-    }
-
-    @keyframes targetPulse {
-      0%, 100% {
-        stroke: #2dd4bf;
-        stroke-width: 3.5px;
-      }
-      50% {
-        stroke: #99f6e4;
-        stroke-width: 5.5px;
-      }
-    }
-
-    .slice-target {
-      animation: targetPulse 1.5s infinite ease-in-out;
+      transition: fill 0.14s ease, stroke 0.14s ease;
     }
 
     .slice-label {
@@ -459,7 +400,7 @@
     }
 
     .btn-miss {
-      background: rgba(239, 68, 68, 0.16);
+      background: rgba(239, 68, 68, 0.15);
       border-color: rgba(239, 68, 68, 0.5);
       color: #fca5a5;
     }
@@ -475,9 +416,9 @@
     }
 
     .action-btn small {
-      font-size: 0.65rem;
+      font-size: 0.64rem;
       font-weight: 600;
-      opacity: 0.8;
+      opacity: 0.85;
     }
 
     .feedback-banner {
@@ -489,38 +430,32 @@
       color: var(--text-muted);
     }
 
-    .feedback-hit { color: var(--petrol-bright); }
+    .feedback-hit { color: var(--petrol-light); }
+    .feedback-wrong { color: var(--orange); }
     .feedback-miss { color: #f87171; }
-    .feedback-jump { color: var(--amber); }
-
-    .game-footer-actions {
-      display: flex;
-      justify-content: center;
-      margin-top: 10px;
-    }
 
     /* =========================================
-       SUMMARY MODAL / CARD
+       SUMMARY CARD
        ========================================= */
     .summary-card {
       text-align: center;
       border-color: var(--petrol-bright);
-      background: linear-gradient(180deg, rgba(13, 148, 136, 0.16), var(--bg-card));
+      background: linear-gradient(180deg, rgba(13, 148, 136, 0.18), var(--bg-card));
     }
 
     .summary-trophy {
-      font-size: 2.5rem;
+      font-size: 2.4rem;
       margin-bottom: 4px;
     }
 
     .summary-title {
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 800;
       margin-bottom: 4px;
     }
 
     .summary-sub {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--text-muted);
       margin-bottom: 14px;
     }
@@ -529,7 +464,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .kpi-box {
@@ -541,26 +476,52 @@
     }
 
     .kpi-val {
-      font-size: 1.55rem;
+      font-size: 1.5rem;
       font-weight: 900;
-      color: var(--petrol-bright);
+      color: var(--petrol-light);
     }
 
     .kpi-lbl {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--text-muted);
-      font-weight: 600;
+      font-weight: 700;
       text-transform: uppercase;
       margin-top: 2px;
     }
 
     /* =========================================
-       STATISTICS & HEATMAP
+       HEATMAP TOGGLE & DETAILS
        ========================================= */
+    .segmented-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-main);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .seg-btn {
+      padding: 9px 6px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: transparent;
+    }
+
+    .seg-btn.active {
+      background: var(--petrol);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(13, 148, 136, 0.35);
+    }
+
     .heatmap-legend {
       display: flex;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       font-size: 0.72rem;
       color: var(--text-muted);
       margin-top: 8px;
@@ -576,17 +537,49 @@
       vertical-align: middle;
     }
 
-    .heatmap-tooltip {
+    .heatmap-detail {
       margin-top: 10px;
       background: var(--bg-main);
       border: 1px solid var(--petrol);
       border-radius: 12px;
-      padding: 10px 12px;
-      text-align: center;
-      font-size: 0.86rem;
-      font-weight: 600;
+      padding: 12px;
+      font-size: 0.84rem;
     }
 
+    .heatmap-detail-title {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: var(--petrol-light);
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .detail-item {
+      background: var(--bg-card);
+      border-radius: 8px;
+      padding: 6px 4px;
+    }
+
+    .detail-num {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .detail-lbl {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================
+       HISTORY & BACKUP
+       ========================================= */
     .history-list {
       display: flex;
       flex-direction: column;
@@ -603,14 +596,8 @@
       align-items: center;
     }
 
-    .history-left {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
     .history-mode {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
     }
 
@@ -619,20 +606,18 @@
       color: var(--text-muted);
     }
 
-    .history-right {
-      text-align: right;
-    }
-
     .history-darts {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 800;
-      color: var(--petrol-bright);
+      color: var(--petrol-light);
+      text-align: right;
     }
 
     .history-rate {
       font-size: 0.72rem;
       color: var(--text-muted);
       font-weight: 600;
+      text-align: right;
     }
 
     .backup-actions {
@@ -642,13 +627,20 @@
       margin-bottom: 8px;
     }
 
+    .empty-state {
+      text-align: center;
+      padding: 18px 10px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
     /* =========================================
-       CONFIRMATION / TOAST MODAL
+       MODAL
        ========================================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.75);
+      background: rgba(2, 6, 23, 0.78);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -684,7 +676,7 @@
     }
 
     /* =========================================
-       BOTTOM NAVIGATION BAR
+       BOTTOM NAVIGATION
        ========================================= */
     .bottom-nav {
       position: fixed;
@@ -728,21 +720,14 @@
     }
 
     .nav-btn.active {
-      color: var(--petrol-bright);
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 20px 10px;
-      color: var(--text-muted);
-      font-size: 0.86rem;
+      color: var(--petrol-light);
     }
   </style>
 </head>
 <body>
 
   <div class="app-container">
-    <!-- App Header -->
+    <!-- Header -->
     <header class="app-header">
       <div class="app-title">
         <span>🎯</span>
@@ -756,66 +741,36 @@
          ===================================== -->
     <main id="tab-training">
 
-      <!-- SETUP VIEW -->
-      <section id="view-setup" class="card">
-        <div class="section-title">Trainingsmodus wählen</div>
+      <!-- Aufklappbare Einstellungen -->
+      <section class="card" style="padding: 12px 14px;">
+        <details id="setup-details" class="setup-details" open>
+          <summary>
+            <span>⚙️ Einstellungen & Modus</span>
+            <span id="setup-summary-badge" style="font-size:0.75rem; color: var(--petrol-light);">Alle (S/D/T)</span>
+          </summary>
 
-        <div class="mode-grid">
-          <button class="mode-btn active" data-mode="single" onclick="selectMode('single')">
-            <div>
-              <div class="mode-btn-title">Single / Alle</div>
-              <div class="mode-btn-desc">Jeder Treffer auf die Zielzahl zählt</div>
-            </div>
-            <span>●</span>
-          </button>
-
-          <button class="mode-btn" data-mode="double" onclick="selectMode('double')">
-            <div>
-              <div class="mode-btn-title">Nur Double</div>
-              <div class="mode-btn-desc">Nur Doppelfelder (D1–D20) zählen</div>
-            </div>
-            <span>○</span>
-          </button>
-
-          <button class="mode-btn" data-mode="triple" onclick="selectMode('triple')">
-            <div>
-              <div class="mode-btn-title">Nur Triple</div>
-              <div class="mode-btn-desc">Nur Dreifachfelder (T1–T20) zählen</div>
-            </div>
-            <span>○</span>
-          </button>
-        </div>
-
-        <div id="jump-toggle-wrap" class="toggle-row">
-          <div>
-            <div class="toggle-label">D = 2, T = 3 springen</div>
-            <div class="toggle-sub">Double überspringt 2, Triple 3 Zahlen</div>
+          <div class="mode-grid">
+            <button class="mode-btn active" data-mode="all" onclick="selectMode('all')">Alle (S/D/T)</button>
+            <button class="mode-btn" data-mode="double" onclick="selectMode('double')">Nur Double</button>
+            <button class="mode-btn" data-mode="triple" onclick="selectMode('triple')">Nur Triple</button>
           </div>
-          <label class="switch">
-            <input type="checkbox" id="toggle-jumps" />
-            <span class="slider"></span>
-          </label>
-        </div>
 
-        <div class="toggle-row">
-          <div>
-            <div class="toggle-label">Inklusive Bull</div>
-            <div class="toggle-sub">Nach der 20 noch auf Bull (25/50)</div>
+          <div id="jump-option-row" class="option-row">
+            <label for="opt-jumps">D=2 / T=3 springen</label>
+            <input type="checkbox" id="opt-jumps" />
           </div>
-          <label class="switch">
-            <input type="checkbox" id="toggle-bull" checked />
-            <span class="slider"></span>
-          </label>
-        </div>
 
-        <div style="margin-top: 14px;">
-          <button class="btn-primary" onclick="startGame()">Training starten 🎯</button>
-        </div>
+          <div class="option-row">
+            <label for="opt-bull">Inkl. Bull am Ende</label>
+            <input type="checkbox" id="opt-bull" checked />
+          </div>
+
+          <button class="btn-primary" onclick="startNewRound()">Neue Runde starten</button>
+        </details>
       </section>
 
-      <!-- ACTIVE GAME VIEW -->
-      <section id="view-game" class="hidden">
-        <!-- Status Bar -->
+      <!-- Aktuelle Runde -->
+      <section id="active-round-section">
         <div class="card" style="padding: 12px;">
           <div class="game-status-bar">
             <div class="target-badge">
@@ -833,20 +788,20 @@
                 <div class="mini-stat-lbl">Quote</div>
               </div>
               <div class="mini-stat">
-                <div class="mini-stat-val" id="ui-hits" style="color: var(--petrol-bright);">0</div>
+                <div class="mini-stat-val" id="ui-hits" style="color: var(--petrol-light);">0</div>
                 <div class="mini-stat-lbl">Treffer</div>
               </div>
               <div class="mini-stat">
-                <div class="mini-stat-val" id="ui-misses" style="color: #f87171;">0</div>
-                <div class="mini-stat-lbl">Miss</div>
+                <div class="mini-stat-val" id="ui-progress">0/21</div>
+                <div class="mini-stat-lbl">Fortschritt</div>
               </div>
             </div>
           </div>
 
           <div class="progress-wrap">
             <div class="progress-meta">
-              <span id="ui-mode-label">Modus: Single / Alle</span>
-              <span id="ui-progress-text">0 / 21</span>
+              <span id="ui-mode-label">Modus: Alle (S/D/T)</span>
+              <span id="ui-progress-pct">0%</span>
             </div>
             <div class="progress-track">
               <div class="progress-fill" id="ui-progress-fill"></div>
@@ -854,54 +809,43 @@
           </div>
         </div>
 
-        <!-- Hybrid Interactive Dartboard -->
+        <!-- Hybrid-Dartscheibe -->
         <div class="card" style="padding: 12px 10px;">
-          <!-- Top Corner Multiplier Buttons -->
           <div class="board-controls-top">
-            <button id="btn-double" class="mult-btn" onclick="toggleMultiplier(2)">
-              DOUBLE (×2)
-            </button>
-            <button id="btn-triple" class="mult-btn" onclick="toggleMultiplier(3)">
-              TRIPLE (×3)
-            </button>
+            <button id="btn-double" class="mult-btn" onclick="toggleMultiplier(2)">DOUBLE</button>
+            <button id="btn-triple" class="mult-btn" onclick="toggleMultiplier(3)">TRIPLE</button>
           </div>
 
-          <!-- SVG Dartboard -->
           <div class="dartboard-wrap">
-            <svg id="play-dartboard" class="dartboard-svg" viewBox="0 0 400 400" aria-label="Interaktive Dartscheibe"></svg>
+            <svg id="play-dartboard" class="dartboard-svg" viewBox="0 0 400 400" aria-label="Tippbare Dartscheibe"></svg>
           </div>
 
-          <!-- Bottom Quick Action Buttons -->
           <div class="board-controls-bottom">
             <button class="action-btn btn-bull" onclick="registerDart(25, activeMult === 3 ? 2 : activeMult)">
               <span>BULL</span>
-              <small id="bull-sublabel">25 / 50</small>
+              <small id="bull-sublabel">S-Bull (25)</small>
             </button>
-
             <button class="action-btn btn-miss" onclick="registerDart(0, 1)">
               <span>MISS</span>
-              <small>Daneben</small>
+              <small>Neben Scheibe</small>
             </button>
-
             <button id="btn-undo" class="action-btn btn-undo" onclick="undoDart()" disabled>
               <span>UNDO</span>
               <small>Zurück</small>
             </button>
           </div>
 
-          <div id="ui-feedback" class="feedback-banner">Tippe auf das getroffene Feld oder MISS.</div>
-        </div>
-
-        <div class="game-footer-actions">
-          <button class="btn-secondary" onclick="confirmAbortGame()">Runde abbrechen / Neu starten</button>
+          <div id="ui-feedback" class="feedback-banner">
+            Tippe auf das getroffene Feld (auch Fehltreffer!) oder MISS.
+          </div>
         </div>
       </section>
 
-      <!-- SUMMARY VIEW -->
-      <section id="view-summary" class="card summary-card hidden">
+      <!-- Zusammenfassung am Rundenende -->
+      <section id="summary-section" class="card summary-card hidden">
         <div class="summary-trophy">🏆</div>
-        <div class="summary-title">Runde geschafft!</div>
-        <div class="summary-sub" id="sum-mode-text">Around the Clock – Single / Alle</div>
+        <div class="summary-title">Runde abgeschlossen!</div>
+        <div class="summary-sub" id="sum-mode-text">Around the Clock</div>
 
         <div class="kpi-grid">
           <div class="kpi-box">
@@ -913,16 +857,16 @@
             <div class="kpi-lbl">Trefferquote</div>
           </div>
           <div class="kpi-box">
-            <div class="kpi-val" id="sum-avg-target">0.0</div>
-            <div class="kpi-lbl">Ø Darts / Ziel</div>
-          </div>
-          <div class="kpi-box">
             <div class="kpi-val" id="sum-hits">0</div>
             <div class="kpi-lbl">Treffer</div>
           </div>
+          <div class="kpi-box">
+            <div class="kpi-val" id="sum-wrong" style="color: var(--orange);">0</div>
+            <div class="kpi-lbl">Fehltreffer</div>
+          </div>
         </div>
 
-        <button class="btn-primary" onclick="resetToSetup()">Speichern & Neue Runde</button>
+        <button class="btn-primary" onclick="startNewRound()">Nächste Runde starten</button>
       </section>
 
     </main>
@@ -932,54 +876,61 @@
          ===================================== -->
     <main id="tab-stats" class="hidden">
 
-      <!-- KPI Overview -->
+      <!-- KPI-Karten -->
       <div class="kpi-grid">
         <div class="kpi-box">
           <div class="kpi-val" id="stat-best">–</div>
           <div class="kpi-lbl">Bestmarke (Darts)</div>
         </div>
         <div class="kpi-box">
-          <div class="kpi-val" id="stat-sessions">0</div>
+          <div class="kpi-val" id="stat-rounds">0</div>
           <div class="kpi-lbl">Gespielte Runden</div>
         </div>
         <div class="kpi-box">
-          <div class="kpi-val" id="stat-hitrate">0%</div>
-          <div class="kpi-lbl">Ø Trefferquote</div>
+          <div class="kpi-val" id="stat-rate">0%</div>
+          <div class="kpi-lbl">Trefferquote (%)</div>
         </div>
         <div class="kpi-box">
-          <div class="kpi-val" id="stat-avg-round">–</div>
+          <div class="kpi-val" id="stat-avg-darts">–</div>
           <div class="kpi-lbl">Ø Darts / Runde</div>
         </div>
       </div>
 
-      <!-- Heatmap Dartboard -->
+      <!-- Heatmap-Dartscheibe -->
       <section class="card">
-        <div class="section-title">Heatmap – Deine Stärken & Problemfelder</div>
+        <div class="section-title">Interaktive Heatmap</div>
+
+        <div class="segmented-toggle">
+          <button id="hm-btn-rate" class="seg-btn active" onclick="setHeatmapMode('rate')">
+            Trefferquote (Ziel)
+          </button>
+          <button id="hm-btn-scatter" class="seg-btn" onclick="setHeatmapMode('scatter')">
+            Streubild / Landepunkte
+          </button>
+        </div>
+
         <div class="dartboard-wrap">
-          <svg id="heatmap-dartboard" class="dartboard-svg" viewBox="0 0 400 400" aria-label="Heatmap Dartscheibe"></svg>
+          <svg id="heatmap-dartboard" class="dartboard-svg" viewBox="0 0 400 400" aria-label="Statistik Heatmap Dartscheibe"></svg>
         </div>
 
-        <div class="heatmap-legend">
-          <span><span class="legend-dot" style="background:#10b981;"></span>Stark (≥50%)</span>
-          <span><span class="legend-dot" style="background:#f59e0b;"></span>Mittel (25–49%)</span>
-          <span><span class="legend-dot" style="background:#ef4444;"></span>Problem (&lt;25%)</span>
-          <span><span class="legend-dot" style="background:#334155;"></span>Keine Daten</span>
-        </div>
+        <div id="heatmap-legend" class="heatmap-legend"></div>
 
-        <div id="heatmap-tooltip" class="heatmap-tooltip">
-          Tippe auf ein Feld der Scheibe für Details.
+        <div id="heatmap-detail" class="heatmap-detail">
+          <div style="text-align:center; color: var(--text-muted);">
+            Tippe auf ein Feld der Scheibe, um die Details anzuzeigen.
+          </div>
         </div>
       </section>
 
-      <!-- Session History -->
+      <!-- Verlauf -->
       <section class="card">
         <div class="section-title">Verlauf (Letzte Runden)</div>
         <div id="history-list" class="history-list">
-          <div class="empty-state">Noch keine Runden gespeichert. Starte dein erstes Training!</div>
+          <div class="empty-state">Noch keine Runden gespeichert.</div>
         </div>
       </section>
 
-      <!-- Backup & Reset -->
+      <!-- Datensicherung -->
       <section class="card">
         <div class="section-title">Datensicherung (Lokal)</div>
         <div class="backup-actions">
@@ -987,25 +938,25 @@
           <button class="btn-secondary" onclick="triggerImport()">⬆ Backup importieren</button>
           <input type="file" id="import-file-input" accept=".json" class="hidden" onchange="importBackup(event)" />
         </div>
-        <button class="btn-danger" style="width: 100%;" onclick="confirmDeleteData()">Alle Daten löschen</button>
+        <button class="btn-danger" style="width: 100%;" onclick="confirmResetAll()">Daten zurücksetzen</button>
       </section>
 
     </main>
   </div>
 
-  <!-- Confirmation Modal (replaces alert/confirm) -->
+  <!-- Bestätigungs-Modal -->
   <div id="confirm-modal" class="modal-backdrop hidden">
     <div class="modal-box">
       <h3 id="modal-title">Bestätigen</h3>
       <p id="modal-message">Bist du sicher?</p>
       <div class="modal-btns">
         <button class="btn-secondary" onclick="closeModal()">Abbrechen</button>
-        <button id="modal-confirm-btn" class="btn-danger">Ja, sicher</button>
+        <button id="modal-confirm-btn" class="btn-danger">OK</button>
       </div>
     </div>
   </div>
 
-  <!-- Fixed Bottom Navigation -->
+  <!-- Bottom Navigation -->
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
       <button id="nav-training" class="nav-btn active" onclick="switchTab('training')">
@@ -1033,33 +984,38 @@
     /* =========================================
        CONSTANTS & STATE
        ========================================= */
-    const STORAGE_KEY = 'atc_solo_dart_stats_v1';
+    const STORAGE_KEY = 'atc_solo_training_v2';
     const BOARD_ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 
     let setupState = {
-      mode: 'single', // 'single' | 'double' | 'triple'
+      mode: 'all', // 'all' | 'double' | 'triple'
       allowJumps: false,
       includeBull: true
     };
 
     let activeMult = 1; // 1 = Single, 2 = Double, 3 = Triple
+    let heatmapMode = 'rate'; // 'rate' | 'scatter'
     let currentGame = null;
-    let modalCallback = null;
-
     let store = loadStore();
 
     /* =========================================
-       STORAGE & DATA MANAGEMENT
+       STORAGE
        ========================================= */
+    function createEmptyTargetStat() {
+      return {
+        targetHits: 0,      // Als richtiges Zielfeld getroffen
+        targetMisses: 0,    // Wenn dieses Feld das Ziel war, aber verfehlt (falsches Feld oder MISS)
+        accidentalHits: 0   // Versehentlich getroffen, obwohl ein anderes Feld das Ziel war
+      };
+    }
+
     function defaultStore() {
-      const targetStats = {};
-      for (let i = 1; i <= 20; i++) {
-        targetStats[i] = { attempts: 0, hits: 0 };
-      }
-      targetStats[25] = { attempts: 0, hits: 0 };
+      const stats = {};
+      for (let i = 1; i <= 20; i++) stats[i] = createEmptyTargetStat();
+      stats[25] = createEmptyTargetStat();
       return {
         sessions: [],
-        targetStats
+        stats
       };
     }
 
@@ -1068,7 +1024,12 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return defaultStore();
         const parsed = JSON.parse(raw);
-        if (!parsed.sessions || !parsed.targetStats) return defaultStore();
+        if (!Array.isArray(parsed.sessions) || !parsed.stats) return defaultStore();
+        // Ensure all fields exist
+        for (let i = 1; i <= 20; i++) {
+          if (!parsed.stats[i]) parsed.stats[i] = createEmptyTargetStat();
+        }
+        if (!parsed.stats[25]) parsed.stats[25] = createEmptyTargetStat();
         return parsed;
       } catch (e) {
         return defaultStore();
@@ -1087,46 +1048,35 @@
        NAVIGATION
        ========================================= */
     function switchTab(tab) {
-      const trainingEl = document.getElementById('tab-training');
-      const statsEl = document.getElementById('tab-stats');
-      const navTrain = document.getElementById('nav-training');
-      const navStats = document.getElementById('nav-stats');
-
-      if (tab === 'training') {
-        trainingEl.classList.remove('hidden');
-        statsEl.classList.add('hidden');
-        navTrain.classList.add('active');
-        navStats.classList.remove('active');
-      } else {
-        trainingEl.classList.add('hidden');
-        statsEl.classList.remove('hidden');
-        navTrain.classList.remove('active');
-        navStats.classList.add('active');
-        renderStats();
-      }
+      const isTraining = tab === 'training';
+      document.getElementById('tab-training').classList.toggle('hidden', !isTraining);
+      document.getElementById('tab-stats').classList.toggle('hidden', isTraining);
+      document.getElementById('nav-training').classList.toggle('active', isTraining);
+      document.getElementById('nav-stats').classList.toggle('active', !isTraining);
+      if (!isTraining) renderStats();
     }
 
     /* =========================================
-       SETUP CONTROLS
+       SETUP & ROUND START
        ========================================= */
+    function getModeLabel(mode) {
+      if (mode === 'double') return 'Nur Double';
+      if (mode === 'triple') return 'Nur Triple';
+      return 'Alle (S/D/T)';
+    }
+
     function selectMode(mode) {
       setupState.mode = mode;
       document.querySelectorAll('.mode-btn').forEach(btn => {
-        const isActive = btn.dataset.mode === mode;
-        btn.classList.toggle('active', isActive);
-        btn.querySelector('span').textContent = isActive ? '●' : '○';
+        btn.classList.toggle('active', btn.dataset.mode === mode);
       });
-      const jumpWrap = document.getElementById('jump-toggle-wrap');
-      if (mode === 'single') {
-        jumpWrap.classList.remove('hidden');
-      } else {
-        jumpWrap.classList.add('hidden');
-      }
+      document.getElementById('jump-option-row').classList.toggle('hidden', mode !== 'all');
+      document.getElementById('setup-summary-badge').textContent = getModeLabel(mode);
     }
 
-    function startGame() {
-      setupState.allowJumps = document.getElementById('toggle-jumps').checked;
-      setupState.includeBull = document.getElementById('toggle-bull').checked;
+    function startNewRound() {
+      setupState.allowJumps = document.getElementById('opt-jumps').checked;
+      setupState.includeBull = document.getElementById('opt-bull').checked;
 
       const targets = [];
       for (let i = 1; i <= 20; i++) targets.push(i);
@@ -1134,57 +1084,40 @@
 
       currentGame = {
         mode: setupState.mode,
-        allowJumps: setupState.mode === 'single' ? setupState.allowJumps : false,
+        allowJumps: setupState.mode === 'all' ? setupState.allowJumps : false,
         includeBull: setupState.includeBull,
         targets,
         targetIndex: 0,
         darts: 0,
         hits: 0,
-        misses: 0,
-        history: [], // undo stack
-        perTarget: {} // track attempts/hits for this session
+        wrongFieldHits: 0,
+        boardMisses: 0,
+        history: [],
+        sessionStats: {} // track deltas for clean undo & save
       };
 
       activeMult = 1;
-      updateMultiplierButtons();
+      updateMultiplierUI();
 
-      document.getElementById('view-setup').classList.add('hidden');
-      document.getElementById('view-summary').classList.add('hidden');
-      document.getElementById('view-game').classList.remove('hidden');
+      // Collapse setup accordion for maximum space on mobile
+      document.getElementById('setup-details').open = false;
+      document.getElementById('summary-section').classList.add('hidden');
+      document.getElementById('active-round-section').classList.remove('hidden');
 
-      setFeedback('Tippe auf das getroffene Feld oder MISS.', '');
+      setFeedback('Tippe auf das getroffene Feld (auch Fehltreffer!) oder MISS.', '');
       renderPlayBoard();
       updateGameUI();
-    }
-
-    function resetToSetup() {
-      currentGame = null;
-      document.getElementById('view-game').classList.add('hidden');
-      document.getElementById('view-summary').classList.add('hidden');
-      document.getElementById('view-setup').classList.remove('hidden');
-    }
-
-    function confirmAbortGame() {
-      openModal(
-        'Runde abbrechen?',
-        'Möchtest du die aktuelle Trainingsrunde wirklich abbrechen und neu starten?',
-        () => resetToSetup()
-      );
     }
 
     /* =========================================
        MULTIPLIER CONTROLS
        ========================================= */
     function toggleMultiplier(mult) {
-      if (activeMult === mult) {
-        activeMult = 1;
-      } else {
-        activeMult = mult;
-      }
-      updateMultiplierButtons();
+      activeMult = activeMult === mult ? 1 : mult;
+      updateMultiplierUI();
     }
 
-    function updateMultiplierButtons() {
+    function updateMultiplierUI() {
       const btnD = document.getElementById('btn-double');
       const btnT = document.getElementById('btn-triple');
       const bullSub = document.getElementById('bull-sublabel');
@@ -1192,16 +1125,18 @@
       btnD.classList.toggle('active-double', activeMult === 2);
       btnT.classList.toggle('active-triple', activeMult === 3);
 
-      if (activeMult === 2) bullSub.textContent = 'BULLSEYE (50)';
-      else if (activeMult === 3) bullSub.textContent = 'BULLSEYE (50)';
-      else bullSub.textContent = '25 / 50';
+      if (activeMult === 2 || activeMult === 3) {
+        bullSub.textContent = 'D-Bull (50)';
+      } else {
+        bullSub.textContent = 'S-Bull (25)';
+      }
     }
 
     /* =========================================
-       SVG DARTBOARD RENDERING
+       SVG DARTBOARD GEOMETRY
        ========================================= */
     function polarToCartesian(cx, cy, r, angleDeg) {
-      const rad = (angleDeg - 90) * Math.PI / 180.0;
+      const rad = (angleDeg - 90) * Math.PI / 180;
       return {
         x: cx + r * Math.cos(rad),
         y: cy + r * Math.sin(rad)
@@ -1213,7 +1148,6 @@
       const p2 = polarToCartesian(cx, cy, rOuter, endAngle);
       const p3 = polarToCartesian(cx, cy, rInner, endAngle);
       const p4 = polarToCartesian(cx, cy, rInner, startAngle);
-
       return [
         `M ${p1.x} ${p1.y}`,
         `A ${rOuter} ${rOuter} 0 0 1 ${p2.x} ${p2.y}`,
@@ -1227,10 +1161,7 @@
       const svg = document.getElementById('play-dartboard');
       svg.innerHTML = '';
 
-      const cx = 200, cy = 200;
-      const rInner = 46;
-      const rOuter = 188;
-      const rLabel = 128;
+      const cx = 200, cy = 200, rInner = 46, rOuter = 188, rLabel = 128;
       const currentTarget = currentGame ? currentGame.targets[currentGame.targetIndex] : null;
 
       // Outer rim
@@ -1252,15 +1183,14 @@
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         path.setAttribute('d', describeSlice(cx, cy, rInner, rOuter, startAngle, endAngle));
         path.setAttribute('id', `play-slice-${num}`);
-        path.setAttribute('class', `board-slice ${isTarget ? 'slice-target' : ''}`);
-        path.setAttribute('fill', isTarget ? '#0d9488' : (isEven ? '#1e293b' : '#0f172a'));
+        path.setAttribute('class', 'board-slice');
+        path.setAttribute('fill', isTarget ? 'rgba(13, 148, 136, 0.55)' : (isEven ? '#1e293b' : '#0f172a'));
         path.setAttribute('stroke', isTarget ? '#2dd4bf' : '#334155');
         path.setAttribute('stroke-width', isTarget ? '3.5' : '1.5');
         path.addEventListener('click', () => registerDart(num, activeMult));
         svg.appendChild(path);
 
-        const midAngle = startAngle + 9;
-        const lp = polarToCartesian(cx, cy, rLabel, midAngle);
+        const lp = polarToCartesian(cx, cy, rLabel, startAngle + 9);
         const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
         text.setAttribute('x', lp.x);
         text.setAttribute('y', lp.y);
@@ -1269,15 +1199,15 @@
         svg.appendChild(text);
       });
 
-      // Center Bull circle
+      // Center Bull
       const isBullTarget = currentTarget === 25;
       const bull = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       bull.setAttribute('cx', cx);
       bull.setAttribute('cy', cy);
       bull.setAttribute('r', rInner - 2);
       bull.setAttribute('id', 'play-slice-25');
-      bull.setAttribute('class', `board-slice ${isBullTarget ? 'slice-target' : ''}`);
-      bull.setAttribute('fill', isBullTarget ? '#0d9488' : '#1e293b');
+      bull.setAttribute('class', 'board-slice');
+      bull.setAttribute('fill', isBullTarget ? 'rgba(13, 148, 136, 0.7)' : '#1e293b');
       bull.setAttribute('stroke', isBullTarget ? '#2dd4bf' : '#475569');
       bull.setAttribute('stroke-width', isBullTarget ? '3.5' : '2');
       bull.addEventListener('click', () => registerDart(25, activeMult === 3 ? 2 : activeMult));
@@ -1295,17 +1225,16 @@
     function flashSlice(num, color) {
       const el = document.getElementById(`play-slice-${num}`);
       if (!el) return;
-      const orig = el.getAttribute('fill');
       el.setAttribute('fill', color);
       setTimeout(() => {
-        if (document.getElementById(`play-slice-${num}`)) {
+        if (currentGame && document.getElementById(`play-slice-${num}`)) {
           renderPlayBoard();
         }
-      }, 220);
+      }, 240);
     }
 
     /* =========================================
-       GAME LOGIC
+       CORE GAME LOGIC (WITH WRONG-FIELD TRACKING)
        ========================================= */
     function formatTarget(num, mode) {
       if (num === 25) return 'BULL';
@@ -1316,90 +1245,101 @@
 
     function formatDart(num, mult) {
       if (num === 0) return 'MISS';
-      if (num === 25) return mult === 2 ? 'BULLSEYE (50)' : 'BULL (25)';
+      if (num === 25) return mult === 2 ? 'D-BULL (50)' : 'S-BULL (25)';
       if (mult === 2) return `D${num}`;
       if (mult === 3) return `T${num}`;
       return `${num}`;
     }
 
-    function getModeLabel(mode) {
-      if (mode === 'double') return 'Nur Double';
-      if (mode === 'triple') return 'Nur Triple';
-      return 'Single / Alle';
+    function setFeedback(msg, cls) {
+      const el = document.getElementById('ui-feedback');
+      el.textContent = msg;
+      el.className = `feedback-banner ${cls}`;
     }
 
-    function setFeedback(text, cls) {
-      const el = document.getElementById('ui-feedback');
-      el.textContent = text;
-      el.className = `feedback-banner ${cls}`;
+    function ensureSessionStat(num) {
+      if (!currentGame.sessionStats[num]) {
+        currentGame.sessionStats[num] = createEmptyTargetStat();
+      }
+      return currentGame.sessionStats[num];
     }
 
     function registerDart(hitNum, mult) {
       if (!currentGame) return;
 
       const target = currentGame.targets[currentGame.targetIndex];
-      const prevSnapshot = {
+      const snapshot = {
         targetIndex: currentGame.targetIndex,
         darts: currentGame.darts,
         hits: currentGame.hits,
-        misses: currentGame.misses,
-        perTarget: JSON.parse(JSON.stringify(currentGame.perTarget)),
-        target
+        wrongFieldHits: currentGame.wrongFieldHits,
+        boardMisses: currentGame.boardMisses,
+        sessionStats: JSON.parse(JSON.stringify(currentGame.sessionStats))
       };
 
-      if (!currentGame.perTarget[target]) {
-        currentGame.perTarget[target] = { attempts: 0, hits: 0 };
-      }
-
-      let isHit = false;
+      let isValidHit = false;
       let jump = 1;
 
       if (hitNum === target) {
-        if (currentGame.mode === 'single') {
-          isHit = true;
+        if (currentGame.mode === 'all') {
+          isValidHit = true;
           if (currentGame.allowJumps && target !== 25) {
-            jump = mult; // 1, 2, or 3
+            jump = mult; // 1, 2 or 3
           }
         } else if (currentGame.mode === 'double') {
-          isHit = (target === 25 ? true : mult === 2);
+          isValidHit = (target === 25 ? true : mult === 2);
         } else if (currentGame.mode === 'triple') {
-          isHit = (target === 25 ? true : mult === 3);
+          isValidHit = (target === 25 ? true : mult === 3);
         }
       }
 
       currentGame.darts++;
-      currentGame.perTarget[target].attempts++;
+      const targetStat = ensureSessionStat(target);
 
-      if (isHit) {
+      if (isValidHit) {
+        // Treffer auf Zielfeld
         currentGame.hits++;
-        currentGame.perTarget[target].hits++;
+        targetStat.targetHits++;
         currentGame.targetIndex += jump;
         flashSlice(hitNum, '#14b8a6');
-        if (jump > 1) {
-          setFeedback(`Treffer ${formatDart(hitNum, mult)}! +${jump} Felder gesprungen!`, 'feedback-jump');
-        } else {
-          setFeedback(`Treffer: ${formatDart(hitNum, mult)}!`, 'feedback-hit');
-        }
+        setFeedback(
+          jump > 1
+            ? `Treffer ${formatDart(hitNum, mult)}! +${jump} weiter!`
+            : `Treffer: ${formatDart(hitNum, mult)}!`,
+          'feedback-hit'
+        );
+      } else if (hitNum === 0) {
+        // MISS (komplett neben Scheibe)
+        currentGame.boardMisses++;
+        targetStat.targetMisses++;
+        setFeedback(`MISS (neben Scheibe) – Ziel bleibt ${formatTarget(target, currentGame.mode)}`, 'feedback-miss');
       } else {
-        currentGame.misses++;
-        if (hitNum > 0) flashSlice(hitNum, '#ef4444');
-        const label = hitNum === 0 ? 'Daneben (MISS)' : `Falsch (${formatDart(hitNum, mult)})`;
-        setFeedback(`${label} – Ziel war ${formatTarget(target, currentGame.mode)}`, 'feedback-miss');
+        // Fehltreffer auf falsches Feld (oder falscher Multiplikator)
+        currentGame.wrongFieldHits++;
+        targetStat.targetMisses++;
+        const hitStat = ensureSessionStat(hitNum);
+        hitStat.accidentalHits++;
+        flashSlice(hitNum, '#f97316'); // Orangefarbenes Aufleuchten
+        setFeedback(
+          `Fehltreffer auf ${formatDart(hitNum, mult)} – gespeichert! Ziel bleibt ${formatTarget(target, currentGame.mode)}`,
+          'feedback-wrong'
+        );
       }
 
-      currentGame.history.push(prevSnapshot);
-
-      // Reset multiplier back to Single automatically
+      currentGame.history.push(snapshot);
       activeMult = 1;
-      updateMultiplierButtons();
+      updateMultiplierUI();
 
-      // Check round completion
+      // Prüfen ob Runde fertig
       if (currentGame.targetIndex >= currentGame.targets.length) {
-        finishGame();
+        finishRound();
         return;
       }
 
-      renderPlayBoard();
+      // Bei Treffer sofort neu rendern (leicht verzögert bei Flash erfolgt automatisch)
+      if (hitNum === 0) {
+        renderPlayBoard();
+      }
       updateGameUI();
     }
 
@@ -1409,12 +1349,13 @@
       currentGame.targetIndex = last.targetIndex;
       currentGame.darts = last.darts;
       currentGame.hits = last.hits;
-      currentGame.misses = last.misses;
-      currentGame.perTarget = last.perTarget;
+      currentGame.wrongFieldHits = last.wrongFieldHits;
+      currentGame.boardMisses = last.boardMisses;
+      currentGame.sessionStats = last.sessionStats;
 
       activeMult = 1;
-      updateMultiplierButtons();
-      setFeedback('Letzter Dart rückgängig gemacht.', '');
+      updateMultiplierUI();
+      setFeedback('Letzter Wurf rückgängig gemacht.', '');
       renderPlayBoard();
       updateGameUI();
     }
@@ -1422,28 +1363,26 @@
     function updateGameUI() {
       if (!currentGame) return;
       const target = currentGame.targets[currentGame.targetIndex];
-      const rate = currentGame.darts > 0 ? Math.round((currentGame.hits / currentGame.darts) * 100) : 0;
       const total = currentGame.targets.length;
+      const rate = currentGame.darts > 0 ? Math.round((currentGame.hits / currentGame.darts) * 100) : 0;
+      const pct = Math.round((currentGame.targetIndex / total) * 100);
 
       document.getElementById('ui-target').textContent = formatTarget(target, currentGame.mode);
       document.getElementById('ui-darts').textContent = currentGame.darts;
       document.getElementById('ui-hits').textContent = currentGame.hits;
-      document.getElementById('ui-misses').textContent = currentGame.misses;
       document.getElementById('ui-rate').textContent = `${rate}%`;
-
+      document.getElementById('ui-progress').textContent = `${currentGame.targetIndex}/${total}`;
+      document.getElementById('ui-progress-pct').textContent = `${pct}%`;
+      document.getElementById('ui-progress-fill').style.width = `${pct}%`;
       document.getElementById('ui-mode-label').textContent =
-        `Modus: ${getModeLabel(currentGame.mode)}${currentGame.allowJumps ? ' (Sprünge)' : ''}`;
-      document.getElementById('ui-progress-text').textContent = `${currentGame.targetIndex} / ${total}`;
-      document.getElementById('ui-progress-fill').style.width = `${Math.min(100, (currentGame.targetIndex / total) * 100)}%`;
-
+        `Modus: ${getModeLabel(currentGame.mode)}${currentGame.allowJumps ? ' · Sprünge' : ''}`;
       document.getElementById('btn-undo').disabled = currentGame.history.length === 0;
     }
 
-    function finishGame() {
+    function finishRound() {
       const rate = currentGame.darts > 0 ? Math.round((currentGame.hits / currentGame.darts) * 100) : 0;
-      const avgPerTarget = (currentGame.darts / currentGame.targets.length).toFixed(1);
 
-      // Save session to store
+      // Save session
       store.sessions.unshift({
         id: Date.now(),
         date: new Date().toISOString(),
@@ -1452,91 +1391,144 @@
         includeBull: currentGame.includeBull,
         darts: currentGame.darts,
         hits: currentGame.hits,
-        misses: currentGame.misses,
+        wrongFieldHits: currentGame.wrongFieldHits,
+        boardMisses: currentGame.boardMisses,
         hitRate: rate
       });
 
-      // Merge per-target stats
-      Object.entries(currentGame.perTarget).forEach(([target, st]) => {
-        if (!store.targetStats[target]) {
-          store.targetStats[target] = { attempts: 0, hits: 0 };
-        }
-        store.targetStats[target].attempts += st.attempts;
-        store.targetStats[target].hits += st.hits;
+      // Merge per-field stats
+      Object.entries(currentGame.sessionStats).forEach(([field, delta]) => {
+        if (!store.stats[field]) store.stats[field] = createEmptyTargetStat();
+        store.stats[field].targetHits += delta.targetHits;
+        store.stats[field].targetMisses += delta.targetMisses;
+        store.stats[field].accidentalHits += delta.accidentalHits;
       });
 
       saveStore();
 
-      // Update summary UI
+      // Summary UI
       document.getElementById('sum-mode-text').textContent =
-        `Around the Clock – ${getModeLabel(currentGame.mode)}${currentGame.includeBull ? ' + Bull' : ''}`;
+        `${getModeLabel(currentGame.mode)}${currentGame.includeBull ? ' + Bull' : ''}`;
       document.getElementById('sum-darts').textContent = currentGame.darts;
       document.getElementById('sum-rate').textContent = `${rate}%`;
-      document.getElementById('sum-avg-target').textContent = avgPerTarget;
       document.getElementById('sum-hits').textContent = currentGame.hits;
+      document.getElementById('sum-wrong').textContent = currentGame.wrongFieldHits;
 
-      document.getElementById('view-game').classList.add('hidden');
-      document.getElementById('view-summary').classList.remove('hidden');
+      document.getElementById('active-round-section').classList.add('hidden');
+      document.getElementById('summary-section').classList.remove('hidden');
     }
 
     /* =========================================
        STATISTICS & HEATMAP
        ========================================= */
+    function setHeatmapMode(mode) {
+      heatmapMode = mode;
+      document.getElementById('hm-btn-rate').classList.toggle('active', mode === 'rate');
+      document.getElementById('hm-btn-scatter').classList.toggle('active', mode === 'scatter');
+      renderHeatmap();
+    }
+
     function renderStats() {
       const sessions = store.sessions;
-      document.getElementById('stat-sessions').textContent = sessions.length;
+      document.getElementById('stat-rounds').textContent = sessions.length;
 
       if (sessions.length === 0) {
         document.getElementById('stat-best').textContent = '–';
-        document.getElementById('stat-hitrate').textContent = '0%';
-        document.getElementById('stat-avg-round').textContent = '–';
+        document.getElementById('stat-rate').textContent = '0%';
+        document.getElementById('stat-avg-darts').textContent = '–';
       } else {
         const best = Math.min(...sessions.map(s => s.darts));
         const totalDarts = sessions.reduce((acc, s) => acc + s.darts, 0);
         const totalHits = sessions.reduce((acc, s) => acc + s.hits, 0);
         const avgRate = totalDarts > 0 ? Math.round((totalHits / totalDarts) * 100) : 0;
-        const avgRound = (totalDarts / sessions.length).toFixed(1);
+        const avgDarts = (totalDarts / sessions.length).toFixed(1);
 
         document.getElementById('stat-best').textContent = best;
-        document.getElementById('stat-hitrate').textContent = `${avgRate}%`;
-        document.getElementById('stat-avg-round').textContent = avgRound;
+        document.getElementById('stat-rate').textContent = `${avgRate}%`;
+        document.getElementById('stat-avg-darts').textContent = avgDarts;
       }
 
       renderHeatmap();
       renderHistory();
     }
 
-    function getHeatColor(num) {
-      const st = store.targetStats[num];
-      if (!st || st.attempts === 0) return '#334155'; // no data
-      const rate = (st.hits / st.attempts) * 100;
-      if (rate >= 50) return '#0f766e'; // strong petrol/green
-      if (rate >= 25) return '#b45309'; // average amber
-      return '#b91c1c'; // problem field red
+    function getFieldTotalLandings(num) {
+      const st = store.stats[num] || createEmptyTargetStat();
+      return st.targetHits + st.accidentalHits;
     }
 
-    function showHeatmapTooltip(num) {
-      const st = store.targetStats[num];
-      const name = num === 25 ? 'BULL' : `Feld ${num}`;
-      const el = document.getElementById('heatmap-tooltip');
+    function getHeatmapColor(num, maxLandings) {
+      const st = store.stats[num] || createEmptyTargetStat();
 
-      if (!st || st.attempts === 0) {
-        el.textContent = `${name}: Noch keine Würfe aufgezeichnet.`;
-        return;
+      if (heatmapMode === 'rate') {
+        const attempts = st.targetHits + st.targetMisses;
+        if (attempts === 0) return '#334155';
+        const rate = (st.targetHits / attempts) * 100;
+        if (rate >= 50) return '#0d9488'; // Petrol / Grün = gut
+        if (rate >= 25) return '#d97706'; // Orange / Amber = mittel
+        return '#b91c1c';                 // Rot = oft verfehlt
+      } else {
+        const total = st.targetHits + st.accidentalHits;
+        if (total === 0 || maxLandings === 0) return '#334155';
+        const ratio = total / maxLandings;
+        if (ratio >= 0.75) return '#14b8a6';
+        if (ratio >= 0.45) return '#0f766e';
+        if (ratio >= 0.2) return '#f97316';
+        return '#475569';
       }
-      const rate = Math.round((st.hits / st.attempts) * 100);
-      const avgDarts = st.hits > 0 ? (st.attempts / st.hits).toFixed(1) : '–';
-      el.textContent = `${name}: Ø ${avgDarts} Darts | ${rate}% Treffer (${st.hits}/${st.attempts})`;
+    }
+
+    function renderHeatmapLegend() {
+      const el = document.getElementById('heatmap-legend');
+      if (heatmapMode === 'rate') {
+        el.innerHTML = `
+          <span><span class="legend-dot" style="background:#0d9488;"></span>Gut (≥50%)</span>
+          <span><span class="legend-dot" style="background:#d97706;"></span>Mittel (25–49%)</span>
+          <span><span class="legend-dot" style="background:#b91c1c;"></span>Oft verfehlt (&lt;25%)</span>
+          <span><span class="legend-dot" style="background:#334155;"></span>Keine Daten</span>
+        `;
+      } else {
+        el.innerHTML = `
+          <span><span class="legend-dot" style="background:#14b8a6;"></span>Sehr oft</span>
+          <span><span class="legend-dot" style="background:#0f766e;"></span>Oft</span>
+          <span><span class="legend-dot" style="background:#f97316;"></span>Mittel / Streuung</span>
+          <span><span class="legend-dot" style="background:#334155;"></span>0 Landungen</span>
+        `;
+      }
+    }
+
+    function showHeatmapDetail(num) {
+      const st = store.stats[num] || createEmptyTargetStat();
+      const title = num === 25 ? 'BULL (25 / 50)' : `Feld ${num}`;
+      const el = document.getElementById('heatmap-detail');
+      el.innerHTML = `
+        <div class="heatmap-detail-title">${title}</div>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <div class="detail-num" style="color: var(--petrol-light);">${st.targetHits}</div>
+            <div class="detail-lbl">Ziel getroffen</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-num" style="color: #f87171;">${st.targetMisses}</div>
+            <div class="detail-lbl">Ziel verfehlt</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-num" style="color: var(--orange);">${st.accidentalHits}</div>
+            <div class="detail-lbl">Fehltreffer hier</div>
+          </div>
+        </div>
+      `;
     }
 
     function renderHeatmap() {
+      renderHeatmapLegend();
       const svg = document.getElementById('heatmap-dartboard');
       svg.innerHTML = '';
 
-      const cx = 200, cy = 200;
-      const rInner = 46;
-      const rOuter = 188;
-      const rLabel = 128;
+      const allNums = [...BOARD_ORDER, 25];
+      const maxLandings = Math.max(...allNums.map(n => getFieldTotalLandings(n)), 0);
+
+      const cx = 200, cy = 200, rInner = 46, rOuter = 188, rLabel = 128;
 
       BOARD_ORDER.forEach((num, idx) => {
         const startAngle = idx * 18 - 9;
@@ -1545,10 +1537,10 @@
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         path.setAttribute('d', describeSlice(cx, cy, rInner, rOuter, startAngle, endAngle));
         path.setAttribute('class', 'board-slice');
-        path.setAttribute('fill', getHeatColor(num));
+        path.setAttribute('fill', getHeatmapColor(num, maxLandings));
         path.setAttribute('stroke', '#0f172a');
         path.setAttribute('stroke-width', '2');
-        path.addEventListener('click', () => showHeatmapTooltip(num));
+        path.addEventListener('click', () => showHeatmapDetail(num));
         svg.appendChild(path);
 
         const lp = polarToCartesian(cx, cy, rLabel, startAngle + 9);
@@ -1565,10 +1557,10 @@
       bull.setAttribute('cy', cy);
       bull.setAttribute('r', rInner - 2);
       bull.setAttribute('class', 'board-slice');
-      bull.setAttribute('fill', getHeatColor(25));
+      bull.setAttribute('fill', getHeatmapColor(25, maxLandings));
       bull.setAttribute('stroke', '#0f172a');
       bull.setAttribute('stroke-width', '2');
-      bull.addEventListener('click', () => showHeatmapTooltip(25));
+      bull.addEventListener('click', () => showHeatmapDetail(25));
       svg.appendChild(bull);
 
       const bullText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
@@ -1583,7 +1575,7 @@
     function renderHistory() {
       const container = document.getElementById('history-list');
       if (store.sessions.length === 0) {
-        container.innerHTML = '<div class="empty-state">Noch keine Runden gespeichert. Starte dein erstes Training!</div>';
+        container.innerHTML = '<div class="empty-state">Noch keine Runden gespeichert.</div>';
         return;
       }
 
@@ -1598,11 +1590,11 @@
         });
         return `
           <div class="history-item">
-            <div class="history-left">
+            <div>
               <div class="history-mode">${getModeLabel(s.mode)}${s.allowJumps ? ' · Sprünge' : ''}${s.includeBull ? ' + Bull' : ''}</div>
               <div class="history-date">${dateStr} Uhr</div>
             </div>
-            <div class="history-right">
+            <div>
               <div class="history-darts">${s.darts} Darts</div>
               <div class="history-rate">${s.hitRate}% Quote</div>
             </div>
@@ -1618,9 +1610,8 @@
       const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      const date = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = `around-the-clock-backup-${date}.json`;
+      a.download = `around-the-clock-backup-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1638,25 +1629,25 @@
       reader.onload = e => {
         try {
           const parsed = JSON.parse(e.target.result);
-          if (!Array.isArray(parsed.sessions) || !parsed.targetStats) {
+          if (!Array.isArray(parsed.sessions) || !parsed.stats) {
             throw new Error('Ungültiges Format');
           }
           store = parsed;
           saveStore();
           renderStats();
-          openModal('Import erfolgreich', 'Dein Backup wurde geladen und gespeichert.', () => {}, true);
+          openModal('Import erfolgreich', 'Dein Backup wurde erfolgreich geladen.', null, true);
         } catch (err) {
-          openModal('Fehler', 'Die Datei konnte nicht importiert werden. Bitte prüfe das JSON-Format.', () => {}, true);
+          openModal('Fehler beim Import', 'Bitte wähle eine gültige Backup-JSON-Datei.', null, true);
         }
       };
       reader.readAsText(file);
       event.target.value = '';
     }
 
-    function confirmDeleteData() {
+    function confirmResetAll() {
       openModal(
-        'Alle Daten löschen?',
-        'Alle gespeicherten Runden und deine Heatmap-Statistik werden unwiderruflich entfernt.',
+        'Daten zurücksetzen?',
+        'Alle gespeicherten Runden, Quoten und Streubild-Daten werden gelöscht.',
         () => {
           store = defaultStore();
           saveStore();
@@ -1666,17 +1657,16 @@
     }
 
     /* =========================================
-       MODAL HELPER (NO alert / confirm)
+       MODAL HELPER (no alert/confirm)
        ========================================= */
-    function openModal(title, message, onConfirm, isInfoOnly = false) {
+    function openModal(title, message, onConfirm, infoOnly = false) {
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-message').textContent = message;
-      const confirmBtn = document.getElementById('modal-confirm-btn');
-      confirmBtn.textContent = isInfoOnly ? 'OK' : 'Ja, sicher';
-      modalCallback = onConfirm;
-      confirmBtn.onclick = () => {
+      const btn = document.getElementById('modal-confirm-btn');
+      btn.textContent = infoOnly ? 'OK' : 'Ja, löschen';
+      btn.onclick = () => {
         closeModal();
-        if (modalCallback) modalCallback();
+        if (onConfirm) onConfirm();
       };
       document.getElementById('confirm-modal').classList.remove('hidden');
     }
@@ -1684,6 +1674,11 @@
     function closeModal() {
       document.getElementById('confirm-modal').classList.add('hidden');
     }
+
+    /* =========================================
+       INITIAL START
+       ========================================= */
+    startNewRound();
   </script>
 </body>
 </html>
