@@ -1032,6 +1032,7 @@
        CONSTANTS & STATE
        ========================================= */
     const STORAGE_KEY = 'atc_solo_training_v2';
+    const ACTIVE_GAME_KEY = 'atc_solo_active_game_v1';
     const BOARD_ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 
     let setupState = {
@@ -1091,91 +1092,35 @@
       }
     }
 
-    /* =========================================
-       NAVIGATION
-       ========================================= */
-    function switchTab(tab) {
-      const isTraining = tab === 'training';
-      document.getElementById('tab-training').classList.toggle('hidden', !isTraining);
-      document.getElementById('tab-stats').classList.toggle('hidden', isTraining);
-      document.getElementById('nav-training').classList.toggle('active', isTraining);
-      document.getElementById('nav-stats').classList.toggle('active', !isTraining);
-      if (!isTraining) renderStats();
+    function saveActiveGame() {
+      try {
+        if (currentGame && currentGame.darts > 0 && currentGame.targetIndex < currentGame.targets.length) {
+          localStorage.setItem(ACTIVE_GAME_KEY, JSON.stringify(currentGame));
+        } else {
+          localStorage.removeItem(ACTIVE_GAME_KEY);
+        }
+      } catch (e) {
+        console.error('Zwischenspeichern fehlgeschlagen', e);
+      }
     }
 
-    /* =========================================
-       SETUP & ROUND START
-       ========================================= */
-    function getModeLabel(mode) {
-      if (mode === 'double') return 'Nur Double';
-      if (mode === 'triple') return 'Nur Triple';
-      return 'Alle (S/D/T)';
+    function loadActiveGame() {
+      try {
+        const raw = localStorage.getItem(ACTIVE_GAME_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.targets) || typeof parsed.targetIndex !== 'number') return null;
+        return parsed;
+      } catch (e) {
+        return null;
+      }
     }
 
-    function selectMode(mode) {
-      setupState.mode = mode;
-      document.querySelectorAll('.mode-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.mode === mode);
-      });
-      document.getElementById('jump-option-row').classList.toggle('hidden', mode !== 'all');
-      document.getElementById('setup-summary-badge').textContent = getModeLabel(mode);
-    }
-
-    function startNewRound() {
-      setupState.allowJumps = document.getElementById('opt-jumps').checked;
-      setupState.includeBull = document.getElementById('opt-bull').checked;
-
-      const targets = [];
-      for (let i = 1; i <= 20; i++) targets.push(i);
-      if (setupState.includeBull) targets.push(25);
-
-      currentGame = {
-        mode: setupState.mode,
-        allowJumps: setupState.mode === 'all' ? setupState.allowJumps : false,
-        includeBull: setupState.includeBull,
-        targets,
-        targetIndex: 0,
-        darts: 0,
-        hits: 0,
-        wrongFieldHits: 0,
-        boardMisses: 0,
-        history: [],
-        sessionStats: {} // track deltas for clean undo & save
-      };
-
-      activeMult = 1;
-      updateMultiplierUI();
-
-      // Collapse setup accordion for maximum space on mobile
-      document.getElementById('setup-details').open = false;
-      document.getElementById('summary-section').classList.add('hidden');
-      document.getElementById('active-round-section').classList.remove('hidden');
-
-      setFeedback('Tippe auf das getroffene Feld (auch Fehltreffer!) oder MISS.', '');
-      renderPlayBoard();
-      updateGameUI();
-    }
-
-    /* =========================================
-       MULTIPLIER CONTROLS
-       ========================================= */
-    function toggleMultiplier(mult) {
-      activeMult = activeMult === mult ? 1 : mult;
-      updateMultiplierUI();
-    }
-
-    function updateMultiplierUI() {
-      const btnD = document.getElementById('btn-double');
-      const btnT = document.getElementById('btn-triple');
-      const bullSub = document.getElementById('bull-sublabel');
-
-      btnD.classList.toggle('active-double', activeMult === 2);
-      btnT.classList.toggle('active-triple', activeMult === 3);
-
-      if (activeMult === 2 || activeMult === 3) {
-        bullSub.textContent = 'D-Bull (50)';
-      } else {
-        bullSub.textContent = 'S-Bull (25)';
+    function clearActiveGame() {
+      try {
+        localStorage.removeItem(ACTIVE_GAME_KEY);
+      } catch (e) {
+        console.error('Löschen des Zwischenstands fehlgeschlagen', e);
       }
     }
 
@@ -1376,12 +1321,20 @@
       currentGame.history.push(snapshot);
       activeMult = 1;
       updateMultiplierUI();
+      clearActiveGame();
+
+      // Collapse setup accordion for maximum space on mobile
+      currentGame.history.push(snapshot);
+      activeMult = 1;
+      updateMultiplierUI();
 
       // Prüfen ob Runde fertig
       if (currentGame.targetIndex >= currentGame.targets.length) {
         finishRound();
         return;
       }
+
+      saveActiveGame();
 
       // Bei Treffer sofort neu rendern (leicht verzögert bei Flash erfolgt automatisch)
       if (hitNum === 0) {
@@ -1402,6 +1355,7 @@
 
       activeMult = 1;
       updateMultiplierUI();
+      saveActiveGame();
       setFeedback('Letzter Wurf rückgängig gemacht.', '');
       renderPlayBoard();
       updateGameUI();
@@ -1472,6 +1426,7 @@
       });
 
       saveStore();
+      clearActiveGame();
 
       if (isCompleted) {
         // Summary UI for completed round
@@ -1826,7 +1781,24 @@
     /* =========================================
        INITIAL START
        ========================================= */
-    startNewRound();
+    const savedGame = loadActiveGame();
+    if (savedGame && savedGame.darts > 0 && savedGame.targetIndex < savedGame.targets.length) {
+      currentGame = savedGame;
+      setupState.mode = savedGame.mode;
+      setupState.allowJumps = savedGame.allowJumps;
+      setupState.includeBull = savedGame.includeBull;
+      selectMode(savedGame.mode);
+      document.getElementById('opt-jumps').checked = savedGame.allowJumps;
+      document.getElementById('opt-bull').checked = savedGame.includeBull;
+      document.getElementById('setup-details').open = false;
+      document.getElementById('summary-section').classList.add('hidden');
+      document.getElementById('active-round-section').classList.remove('hidden');
+      setFeedback('Laufendes Training wiederhergestellt – weiter geht’s!', 'feedback-hit');
+      renderPlayBoard();
+      updateGameUI();
+    } else {
+      startNewRound();
+    }
   </script>
 </body>
 </html>
